@@ -5,7 +5,6 @@
 //  Copyright © 2026 Console Labs. All rights reserved.
 //
 
-#if HIDDENBAR_NATIVE_VISIBILITY
 import AppKit
 import ApplicationServices
 
@@ -96,4 +95,3 @@ enum PaletteItemPresser {
         return names as? [String] ?? []
     }
 }
-#endif

@@ -253,6 +253,20 @@ enum Preferences {
         }
     }
 
+    /// Dropdown (a strip under the arrow) is the default. Inline widens the menu bar.
+    static var expandPresentation: ExpandPresentation {
+        get {
+            ExpandPresentation(storedValue: AppDefaults.store.string(forKey: UserDefaults.Key.expandPresentation))
+        }
+
+        set {
+            AppDefaults.store.set(newValue.rawValue, forKey: UserDefaults.Key.expandPresentation)
+            NotificationCenter.default.post(Notification(name: .prefsChanged))
+        }
+    }
+
+    static var usesDropdown: Bool { expandPresentation == .dropdown }
+
     // What a plain right-click on the arrow does. Stored as the choice's name;
     // anything unreadable reads as the menu, the default since 1.11.
     static var rightClickAction: RightClickAction {

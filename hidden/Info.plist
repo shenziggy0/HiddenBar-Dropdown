@@ -12,6 +12,8 @@
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>CFBundleDisplayName</key>
+	<string>Hidden Bar Dropdown</string>
 	<key>CFBundleName</key>
 	<string>$(PRODUCT_NAME)</string>
 	<key>CFBundlePackageType</key>
@@ -26,6 +28,10 @@
 	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
 	<key>LSUIElement</key>
 	<true/>
+	<key>NSAccessibilityUsageDescription</key>
+	<string>Hidden Bar Dropdown uses Accessibility to find hidden menu-bar icons and open each app's own menu when you click it in the dropdown.</string>
+	<key>NSScreenCaptureUsageDescription</key>
+	<string>Hidden Bar Dropdown uses Screen Recording only to copy the pictures of hidden menu-bar icons into the dropdown. Nothing is saved or sent.</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>Copyright © 2019 Console Labs. All rights reserved.</string>
 	<key>NSMainStoryboardFile</key>

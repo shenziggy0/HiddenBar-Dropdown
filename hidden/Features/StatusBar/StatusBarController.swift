@@ -7,6 +7,7 @@
 //
 
 import AppKit
+import ApplicationServices
 
 class StatusBarController: MenuBarItemProvider {
     
@@ -68,8 +69,7 @@ class StatusBarController: MenuBarItemProvider {
             isCollapsed: { [weak self] in self?.isCollapsed ?? false },
             isOwnMenuOpen: { [weak self] in self?.isShowingOwnMenu ?? false },
             show: { [weak self] in
-                self?.menuBarEngine.userChangedBar()
-                self?.expandMenubar()
+                self?.revealHiddenIcons()
             },
             hide: { [weak self] in
                 self?.menuBarEngine.userChangedBar()
@@ -119,6 +119,10 @@ class StatusBarController: MenuBarItemProvider {
     private var paletteSession: PaletteRevealSession?
     private lazy var palette: PaletteController = makePalette()
     #endif
+
+    // The strip under the arrow. Default way to reveal hidden icons.
+    private lazy var dropdownReveal: PaletteRevealSession = makeDropdownReveal()
+    private lazy var dropdown: DropdownController = makeDropdown()
 
     private var hoverMonitor: Any?
     private var pinnedSectionsObserver: NSObjectProtocol?
@@ -187,6 +191,11 @@ class StatusBarController: MenuBarItemProvider {
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
             self?.collapseAtLaunch(retriesLeft: 16)
         }
+        // Snapshot menu-bar pictures before the first collapse, when Screen Recording
+        // is already allowed. Never prompts.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+            MenuBarGlyphCapture.refresh {}
+        }
 
         autoCollapseIfNeeded()
     }
@@ -228,8 +237,7 @@ class StatusBarController: MenuBarItemProvider {
                 guard let self = self else { return }
                 self.hoverDwellTimer = nil
                 if self.isCollapsed && self.isMouseInMenuBar {
-                    self.menuBarEngine.userChangedBar()
-                    self.expandMenubar()
+                    self.revealHiddenIcons()
                 }
             }
         }
@@ -244,6 +252,7 @@ class StatusBarController: MenuBarItemProvider {
         // Re-apply the recomputed length to the LIVE item when collapsed, or a
         // display hot-plug leaves the separator at a stale length (PR #354).
         let wasCollapsed = isCollapsed
+        dropdown.close()
         menuBarEngine.invalidateLayout()
         #if HIDDENBAR_NATIVE_VISIBILITY
         presentationController?.syncMirror()
@@ -273,6 +282,7 @@ class StatusBarController: MenuBarItemProvider {
                 native.pinnedSectionsDidChange()
             }
             native.onUserChangedBar = { [weak self] in
+                self?.dropdownReveal.userChangedBar()
                 #if HIDDENBAR_NATIVE_VISIBILITY
                 self?.paletteSession?.userChangedBar()
                 #endif
@@ -350,7 +360,7 @@ class StatusBarController: MenuBarItemProvider {
         case .toggle:
             let wasCollapsed = isCollapsed
             self.expandCollapseIfNeeded()
-            if wasCollapsed && action.mayShowArrivalsPrompt { showArrivalsIfWaiting() }
+            if wasCollapsed && !Preferences.usesDropdown && action.mayShowArrivalsPrompt { showArrivalsIfWaiting() }
         case .toggleWithFullBar:
             // Shift-click expands with the full menu bar for this expansion only;
             // the stored setting is untouched. Collapsing works as a plain click.
@@ -405,6 +415,16 @@ class StatusBarController: MenuBarItemProvider {
     }
     
     func showHideSeparatorsAndAlwayHideArea() {
+        // Dropdown: Option-click includes the always-hidden group in the strip
+        // and leaves the menu bar collapsed.
+        if Preferences.usesDropdown {
+            if dropdown.showsAlwaysHidden {
+                dropdown.close()
+            } else {
+                dropdown.show(includeAlwaysHidden: true)
+            }
+            return
+        }
         Preferences.areSeparatorsHidden ? self.showSeparators() : self.hideSeparators()
         
         if self.isCollapsed {
@@ -443,8 +463,18 @@ class StatusBarController: MenuBarItemProvider {
         // Preferences, which explain what is missing, instead of a dead click.
         if AccessibilityPermission.shared.arrowClickOpensPreferences(isCollapsed: isCollapsed) {
             Util.showPrefWindow()
+        } else if Preferences.usesDropdown && !fullBarOnce {
+            if isCollapsed {
+                dropdown.toggle(includeAlwaysHidden: false)
+            } else {
+                dropdown.close()
+                dropdownReveal.userChangedBar()
+                collapseMenuBar(userInitiated: true)
+            }
+        } else {
+            dropdownReveal.userChangedBar()
+            self.isCollapsed ? self.expandMenubar(userInitiated: true) : self.collapseMenuBar(userInitiated: true)
         }
-        self.isCollapsed ? self.expandMenubar(userInitiated: true) : self.collapseMenuBar(userInitiated: true)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
             self?.isToggle = false
         }
@@ -669,10 +699,9 @@ class StatusBarController: MenuBarItemProvider {
     // The palette has an app's menu open that it allowed for a moment.
     private var isRevealingForPalette: Bool {
         #if HIDDENBAR_NATIVE_VISIBILITY
-        return paletteSession?.isActive ?? false
-        #else
-        return false
+        if paletteSession?.isActive == true { return true }
         #endif
+        return dropdownReveal.isActive
     }
 
     private func startTimerToAutoHide() {
@@ -750,7 +779,9 @@ class StatusBarController: MenuBarItemProvider {
         #endif
 
         #if HIDDENBAR_SPARKLE
-        menu.addItem(UpdateController.shared.makeMenuItem())
+        if let updateItem = UpdateController.shared.makeMenuItem() {
+            menu.addItem(updateItem)
+        }
         #endif
 
         menu.addItem(NSMenuItem.separator())
@@ -1225,6 +1256,7 @@ extension StatusBarController {
 
     // The arrivals prompt and the presentation note hang from the arrow.
     fileprivate func closeArrowPopovers() {
+        dropdown.close()
         noHideNotice?.close()
         #if HIDDENBAR_NATIVE_VISIBILITY
         arrivalsPresenter.close()
@@ -1238,6 +1270,66 @@ extension StatusBarController {
         #else
         return false
         #endif
+    }
+}
+
+// MARK: - Dropdown strip
+extension StatusBarController {
+    /// Click, hotkey, hover, and the reveal gestures. Dropdown keeps the bar collapsed.
+    fileprivate func revealHiddenIcons() {
+        menuBarEngine.userChangedBar()
+        if Preferences.usesDropdown && isCollapsed {
+            if !dropdown.isVisible { dropdown.show(includeAlwaysHidden: false) }
+            return
+        }
+        dropdownReveal.userChangedBar()
+        expandMenubar()
+    }
+
+    fileprivate func dropdownIcons(includeAlwaysHidden: Bool) -> [DropdownIcon] {
+        #if HIDDENBAR_NATIVE_VISIBILITY
+        if MenuBarEngineFactory.usesNativeEngine() {
+            let allowed: Set<MenuBarSection> = includeAlwaysHidden ? [.hidden, .alwaysHidden] : [.hidden]
+            return MenuBarItemCatalog.shared.entries.compactMap { entry in
+                guard allowed.contains(entry.section) else { return nil }
+                return DropdownIcon(bundleIdentifier: entry.bundleIdentifier, name: entry.name)
+            }
+        }
+        #endif
+        return MenuBarGlyphCapture.offscreenStatusIcons()
+    }
+
+    fileprivate func makeDropdownReveal() -> PaletteRevealSession {
+        var timing = PaletteRevealSession.Timing()
+        timing.liftSettle = 0.12
+        return PaletteRevealSession(
+            timing: timing,
+            now: { ProcessInfo.processInfo.systemUptime },
+            after: { delay, step in DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: step) },
+            allow: { [weak self] bundle, done in
+                guard let self else { return done(.unavailable) }
+                self.menuBarEngine.allowTemporarily(bundle, completion: done)
+            },
+            press: { bundle, done in PaletteItemPresser.press(bundle: bundle, completion: done) },
+            menuIsOpen: { PaletteItemPresser.isMenuOpen(bundle: $0) },
+            appIsActive: { PaletteItemPresser.isActive(bundle: $0) },
+            restore: { [weak self] in self?.menuBarEngine.endTemporaryAllow() })
+    }
+
+    fileprivate func makeDropdown() -> DropdownController {
+        DropdownController(host: DropdownHost(
+            icons: { [weak self] includeAlways in self?.dropdownIcons(includeAlwaysHidden: includeAlways) ?? [] },
+            arrowFrame: { [weak self] in self?.btnExpandCollapse.button?.window?.frame },
+            open: { [weak self] bundle, done in
+                guard let self else { return done(.unavailable) }
+                self.dropdownReveal.open(bundle: bundle, completion: done)
+            },
+            accessibilityGranted: { AXIsProcessTrusted() },
+            openAccessibilitySettings: { AccessibilityPermission.openSystemSettings() },
+            screenRecordingGranted: { ScreenRecordingPermission.isGranted },
+            requestScreenRecording: { ScreenRecordingPermission.request() },
+            image: { MenuBarGlyphCapture.image(for: $0) },
+            refreshImages: { done in MenuBarGlyphCapture.refresh(completion: done) }))
     }
 }
 

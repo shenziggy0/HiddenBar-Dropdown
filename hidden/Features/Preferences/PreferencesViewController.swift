@@ -72,7 +72,18 @@ class PreferencesViewController: SettingsPaneController {
         let hover = boundSwitch(UserDefaults.Key.hoverToExpand, read: { Preferences.hoverToExpand },
                                 write: { Preferences.hoverToExpand = $0 })
         // One group for everything you set once; the preview above names it.
+        let expandStyle = NSPopUpButton(frame: .zero, pullsDown: false)
+        expandStyle.addItems(withTitles: ["In a dropdown".localized, "In the menu bar".localized])
+        expandStyle.target = self
+        expandStyle.action = #selector(expandPresentationPicked(_:))
+        onRefresh { [weak expandStyle] in
+            expandStyle?.selectItem(at: Preferences.expandPresentation == .inline ? 1 : 0)
+        }
+
         var everydayRows = [
+            SettingsForm.row("When you click the arrow".localized,
+                             caption: "A strip of the hidden icons opens under the arrow. The menu bar option widens the bar instead, which is the original behavior.".localized,
+                             control: expandStyle),
             SettingsForm.row("Open Hidden Bar at login".localized, control: login),
             SettingsForm.row("Hide icons again".localized, control: autoHidePopup),
             SettingsForm.row("Always-hidden section".localized,
@@ -137,6 +148,10 @@ class PreferencesViewController: SettingsPaneController {
                              caption: "Takes effect after Hidden Bar restarts.".localized,
                              control: popup),
         ])
+    }
+
+    @objc private func expandPresentationPicked(_ sender: NSPopUpButton) {
+        Preferences.expandPresentation = sender.indexOfSelectedItem == 1 ? .inline : .dropdown
     }
 
     @objc private func languagePicked(_ sender: NSPopUpButton) {

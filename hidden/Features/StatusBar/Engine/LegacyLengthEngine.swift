@@ -25,6 +25,8 @@ final class LegacyLengthEngine: MenuBarEngine {
     // unverifiable without 27 hardware, and a false positive would disable hiding
     // for a working user. The action lands once this log calibrates the signal.
     private var hideMechanismChecked = false
+    /// Set when a dropdown click expanded the bar so one icon could be pressed.
+    private var liftedByTemporaryAllow = false
 
     // The recovery patches (#224, #242) apply up to macOS 26, where this engine
     // hides. On 27 (the App Store build) inflating is ejected anyway, and
@@ -146,5 +148,28 @@ final class LegacyLengthEngine: MenuBarEngine {
             let buttonWidth = separatorButton.frame.width
             NSLog("HideMechanism: requested=\(requested) windowWidth=\(windowWidth) buttonWidth=\(buttonWidth) length=\(separator.length)")
         }
+    }
+
+    // The length trick cannot reveal one icon. A dropdown click expands the bar
+    // so the icon is on screen, presses it, then collapses again when its menu closes.
+    func allowTemporarily(_ bundle: String, completion: @escaping (PaletteLift) -> Void) {
+        _ = bundle
+        guard state == .collapsed else {
+            completion(.alreadyShown)
+            return
+        }
+        expand()
+        liftedByTemporaryAllow = true
+        completion(.lifted)
+    }
+
+    func endTemporaryAllow() {
+        guard liftedByTemporaryAllow else { return }
+        liftedByTemporaryAllow = false
+        collapse { _ in }
+    }
+
+    func userChangedBar() {
+        liftedByTemporaryAllow = false
     }
 }

@@ -19,6 +19,32 @@
 	</a>
 </p>
 
+## Hidden Bar Dropdown（这个分支）
+
+这是 [Hidden Bar](https://github.com/consolelabs/hidden)（上游曾用名 dwarvesf/hidden，MIT）的分支。原作者与 MIT 许可保留，见 [LICENSE](LICENSE)。没有付费墙，也不会上传使用数据。
+
+点击箭头时，被隐藏的图标默认出现在菜单栏**下方的一条下拉条**里，而不是把菜单栏横向撑开。点下拉条里的图标会打开那个应用自己的菜单。设置里可以把「点击箭头时」改回「在菜单栏中展开」，那就是原来的做法。
+
+应用显示名为 **Hidden Bar Dropdown**，Bundle ID 为 `com.shenziggy0.hiddenbar-dropdown`，可以和原来的 Hidden Bar 同时安装。登录时打开使用系统的 `SMAppService.mainApp`（1.11 起已不再带独立的 Launcher 辅助程序），登录项跟着这个新的 Bundle ID。
+
+需要两项权限，都会在用到时说明：
+
+- **辅助功能**：读取菜单栏图标，并在你点击下拉条时打开该应用自己的菜单。
+- **屏幕录制**（可选）：把菜单栏上的真实图标画进下拉条。不允许时显示各应用自己的图标。画面只留在本机内存里。
+
+## Hidden Bar Dropdown (this fork)
+
+This is a fork of [Hidden Bar](https://github.com/consolelabs/hidden) (upstream was dwarvesf/hidden, MIT). Original attribution and the MIT license stay in [LICENSE](LICENSE). There is no paywall and no telemetry.
+
+Clicking the arrow opens the hidden icons in a **strip under the menu bar** by default, instead of widening the menu bar. Clicking an icon in the strip opens that app's own menu. Settings → “When you click the arrow” → “In the menu bar” keeps the original inline behavior.
+
+The display name is **Hidden Bar Dropdown** and the bundle id is `com.shenziggy0.hiddenbar-dropdown`, so it can sit next to the original Hidden Bar. Launch at login uses `SMAppService.mainApp` (the separate launcher helper was removed upstream in 1.11) and follows this bundle id.
+
+Two permissions, each explained when you need it:
+
+- **Accessibility**: read menu-bar icons, and open an app's own menu when you click it in the strip.
+- **Screen Recording** (optional): copy the real menu-bar pictures into the strip. Until you allow it, the strip shows each app's icon. Pictures stay in memory on this Mac.
+
 ## Hidden Bar
 Hidden Bar lets you hide menu bar items to give your Mac a cleaner look.
 

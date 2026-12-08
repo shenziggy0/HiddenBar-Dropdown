@@ -59,7 +59,8 @@ final class AboutViewController: SettingsPaneController {
         icon.translatesAutoresizingMaskIntoConstraints = false
         icon.widthAnchor.constraint(equalToConstant: 72).isActive = true
         icon.heightAnchor.constraint(equalToConstant: 72).isActive = true
-        let name = NSTextField(labelWithString: "Hidden Bar")
+        let displayName = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "Hidden Bar Dropdown"
+        let name = NSTextField(labelWithString: displayName)
         name.font = .systemFont(ofSize: 20, weight: .bold)
         let tagline = NSTextField(labelWithString: "Keeps your menu bar tidy.".localized)
         tagline.textColor = .secondaryLabelColor

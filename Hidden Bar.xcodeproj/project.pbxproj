@@ -7,6 +7,12 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		D0D0A11E0000000000000011 /* DropdownLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0D0A11E0000000000000002 /* DropdownLayout.swift */; };
+		D0D0A11E0000000000000012 /* MenuBarGlyphCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0D0A11E0000000000000003 /* MenuBarGlyphCapture.swift */; };
+		D0D0A11E0000000000000013 /* DropdownController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0D0A11E0000000000000004 /* DropdownController.swift */; };
+		D0D0A11E0000000000000021 /* DropdownLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0D0A11E0000000000000002 /* DropdownLayout.swift */; };
+		D0D0A11E0000000000000022 /* MenuBarGlyphCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0D0A11E0000000000000003 /* MenuBarGlyphCapture.swift */; };
+		D0D0A11E0000000000000023 /* DropdownController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0D0A11E0000000000000004 /* DropdownController.swift */; };
 		00117C4426600671005E517C /* Assets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00117C4326600671005E517C /* Assets.swift */; };
 		00137CDF24A63DB1004AC855 /* Notification.Name+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00137CDE24A63DB1004AC855 /* Notification.Name+Extension.swift */; };
 		0115A98B3AE708A1A8615B1C /* UpdateController.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEFBDF50E5A67397D95D1946 /* UpdateController.swift */; };
@@ -285,6 +291,9 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		D0D0A11E0000000000000002 /* DropdownLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DropdownLayout.swift; sourceTree = "<group>"; };
+		D0D0A11E0000000000000003 /* MenuBarGlyphCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarGlyphCapture.swift; sourceTree = "<group>"; };
+		D0D0A11E0000000000000004 /* DropdownController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DropdownController.swift; sourceTree = "<group>"; };
 		00117C4326600671005E517C /* Assets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Assets.swift; sourceTree = "<group>"; };
 		00137CDE24A63DB1004AC855 /* Notification.Name+Extension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Notification.Name+Extension.swift"; sourceTree = "<group>"; };
 		0070AA937997995EA799D01A /* NativeVisibilityBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeVisibilityBridge.swift; sourceTree = "<group>"; };
@@ -498,6 +507,16 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		D0D0A11E0000000000000001 /* Dropdown */ = {
+			isa = PBXGroup;
+			children = (
+				D0D0A11E0000000000000002 /* DropdownLayout.swift */,
+				D0D0A11E0000000000000003 /* MenuBarGlyphCapture.swift */,
+				D0D0A11E0000000000000004 /* DropdownController.swift */,
+			);
+			path = Dropdown;
+			sourceTree = "<group>";
+		};
 		0842CDF923A9FDB900D14BD4 /* Models */ = {
 			isa = PBXGroup;
 			children = (
@@ -523,6 +542,7 @@
 				A9E70DE0000000000000D001 /* Reveal */,
 				A9E70DE0000000000000A001 /* Arrivals */,
 				A9E70DE0000000000000D004 /* Palette */,
+				D0D0A11E0000000000000001 /* Dropdown */,
 				B7E40DE0000000000000F006 /* Presentation */,
 			);
 			path = Features;
@@ -1116,6 +1136,9 @@
 				1AC7507A4828F7C4F978FA75 /* PalettePlacement.swift in Sources */,
 				5E8A16F800637DA48B25A540 /* PaletteContentView.swift in Sources */,
 				FF12D2A950C4CF2C063CE168 /* PaletteController.swift in Sources */,
+				D0D0A11E0000000000000011 /* DropdownLayout.swift in Sources */,
+				D0D0A11E0000000000000012 /* MenuBarGlyphCapture.swift in Sources */,
+				D0D0A11E0000000000000013 /* DropdownController.swift in Sources */,
 				F3CD2B84BEE74494AB49760E /* PaletteItemPresser.swift in Sources */,
 				7CD7A84EEEBA13C03BEC91C1 /* PaletteSnapshot.swift in Sources */,
 				FC170D6C8FF4F8D0EBD21F07 /* PresentationState.swift in Sources */,
@@ -1236,6 +1259,9 @@
 				53037AF392CAEEBFA8F60B1A /* PalettePlacement.swift in Sources */,
 				A2AD6DBDA644768ED4A8582F /* PaletteContentView.swift in Sources */,
 				10FD5783E1F35450DBAF8F2F /* PaletteController.swift in Sources */,
+				D0D0A11E0000000000000021 /* DropdownLayout.swift in Sources */,
+				D0D0A11E0000000000000022 /* MenuBarGlyphCapture.swift in Sources */,
+				D0D0A11E0000000000000023 /* DropdownController.swift in Sources */,
 				8C1425182E174C2EC5B31DB3 /* PaletteItemPresser.swift in Sources */,
 				CEAB996E058BF3F64C58636D /* PaletteSnapshot.swift in Sources */,
 				09095EF4A00673EAA99D007A /* PresentationState.swift in Sources */,
@@ -1414,21 +1440,21 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = "hidden/Hidden-Direct.entitlements";
-				CODE_SIGN_IDENTITY = "Developer ID Application";
-				CODE_SIGN_STYLE = Automatic;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = NO;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 25;
-				DEVELOPMENT_TEAM = W777S7V8TN;
-				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = "hidden/Info-Direct.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 1.13.4;
-				PRODUCT_BUNDLE_IDENTIFIER = com.dwarvesv.minimalbar;
-				PRODUCT_NAME = "Hidden Bar";
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.shenziggy0.hiddenbar-dropdown;
+				PRODUCT_NAME = "Hidden Bar Dropdown";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) HIDDENBAR_SPARKLE";
 				SWIFT_OBJC_BRIDGING_HEADER = "hidden/Hidden-Bridging-Header.h";
@@ -1453,9 +1479,9 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 1.13.4;
-				PRODUCT_BUNDLE_IDENTIFIER = com.dwarvesv.minimalbar;
-				PRODUCT_NAME = "Hidden Bar";
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.shenziggy0.hiddenbar-dropdown;
+				PRODUCT_NAME = "Hidden Bar Dropdown";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) HIDDENBAR_SPARKLE";
 				SWIFT_OBJC_BRIDGING_HEADER = "hidden/Hidden-Bridging-Header.h";
@@ -1486,20 +1512,20 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = "hidden/Hidden-Direct.entitlements";
-				CODE_SIGN_IDENTITY = "Developer ID Application";
-				CODE_SIGN_STYLE = Automatic;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = NO;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 25;
-				DEVELOPMENT_TEAM = W777S7V8TN;
-				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = "hidden/Info-Direct.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 1.13.4;
-				PRODUCT_BUNDLE_IDENTIFIER = com.dwarvesv.minimalbar;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.shenziggy0.hiddenbar-dropdown;
 				PRODUCT_NAME = "Hidden Bar (unused)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) HIDDENBAR_SPARKLE";
@@ -1543,8 +1569,8 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 1.13.4;
-				PRODUCT_BUNDLE_IDENTIFIER = com.dwarvesv.minimalbar;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.shenziggy0.hiddenbar-dropdown;
 				PRODUCT_NAME = "Hidden Bar (unused)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_OBJC_BRIDGING_HEADER = "hidden/Hidden-Bridging-Header.h";
@@ -1704,8 +1730,8 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 1.13.4;
-				PRODUCT_BUNDLE_IDENTIFIER = com.dwarvesv.minimalbar;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.shenziggy0.hiddenbar-dropdown;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_OBJC_BRIDGING_HEADER = "hidden/Hidden-Bridging-Header.h";
@@ -1730,8 +1756,8 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 1.13.4;
-				PRODUCT_BUNDLE_IDENTIFIER = com.dwarvesv.minimalbar;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.shenziggy0.hiddenbar-dropdown;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_OBJC_BRIDGING_HEADER = "hidden/Hidden-Bridging-Header.h";
@@ -1855,8 +1881,8 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 1.13.4;
-				PRODUCT_BUNDLE_IDENTIFIER = com.dwarvesv.minimalbar;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.shenziggy0.hiddenbar-dropdown;
 				PRODUCT_NAME = "Hidden Bar (unused)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) HIDDENBAR_SPARKLE";
@@ -1948,20 +1974,20 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = "hidden/Hidden-Direct.entitlements";
-				CODE_SIGN_IDENTITY = "Developer ID Application";
-				CODE_SIGN_STYLE = Automatic;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = NO;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 25;
-				DEVELOPMENT_TEAM = W777S7V8TN;
-				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = hidden/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 1.13.4;
-				PRODUCT_BUNDLE_IDENTIFIER = com.dwarvesv.minimalbar;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.shenziggy0.hiddenbar-dropdown;
 				PRODUCT_NAME = "Hidden Bar (unused)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_OBJC_BRIDGING_HEADER = "hidden/Hidden-Bridging-Header.h";
