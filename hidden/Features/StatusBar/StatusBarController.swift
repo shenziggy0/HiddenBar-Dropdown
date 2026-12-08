@@ -1349,7 +1349,19 @@ extension StatusBarController {
             },
             press: { bundle, done in
                 menus.capture(bundle)
-                PaletteItemPresser.press(bundle: bundle, completion: done)
+                // Accessibility press can block until a menu closes, which would
+                // leave the icon on the bar. Give up waiting and re-hide on our own.
+                var finished = false
+                PaletteItemPresser.press(bundle: bundle) { result in
+                    guard !finished else { return }
+                    finished = true
+                    done(result)
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                    guard !finished else { return }
+                    finished = true
+                    done(.pressed)
+                }
             },
             menuIsOpen: { menus.openedSinceCapture($0) },
             appIsActive: { PaletteItemPresser.isActive(bundle: $0) },
