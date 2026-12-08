@@ -326,3 +326,21 @@
 "This replaces the settings you have now with the ones the App Store version saved." = "Це замінить ваші поточні налаштування тими, що зберегла версія з App Store.";
 "Restore" = "Відновити";
 "Settings restored: %d" = "Відновлено налаштувань: %d";
+
+/* Dropdown fork */
+"Menu bar icons" = "Піктограми смуги меню";
+"Turn on Hide to put that app in the dropdown and take it off the menu bar. Command-drag still works if you prefer it." = "Увімкніть «Сховати», щоб прибрати програму зі смуги меню і показати її у списку. Перетягування з Command лишається.";
+"Turn on Hide to show that app in the dropdown. Command-drag the arrow to push icons off the menu bar." = "Увімкніть «Сховати», щоб показати програму у списку. Перетягніть стрілку з Command, щоб виштовхнути піктограми.";
+"On this Mac, one app's menu-bar icons hide together." = "На цьому Mac піктограми смуги меню однієї програми ховаються разом.";
+"Hide" = "Сховати";
+"No menu bar icons found yet." = "Піктограм смуги меню ще немає.";
+"When you click the arrow" = "Коли ви клацаєте стрілку";
+"In a dropdown" = "У розкривному списку";
+"In the menu bar" = "На смузі меню";
+"A strip of the hidden icons opens under the arrow. The menu bar option widens the bar instead, which is the original behavior." = "Сховані піктограми відкриваються смужкою під стрілкою. Варіант смуги меню розширює її — це стара поведінка.";
+"No hidden icons" = "Немає схованих піктограм";
+"Drag the arrow so the icons you want to hide sit on its hidden side." = "Перетягніть стрілку так, щоб піктограми, які треба сховати, були з прихованого боку.";
+"Allow Accessibility to open these menus" = "Дозвольте доступність, щоб відкривати ці меню";
+"Hidden Bar Dropdown needs Accessibility to press a hidden icon and open that app's menu." = "Hidden Bar Dropdown потребує доступності, щоб натиснути сховану піктограму й відкрити меню програми.";
+"Show live icons" = "Показати справжні піктограми";
+"Allow Screen Recording to copy each hidden icon's picture into this strip. Until then you see the app icon. Nothing is recorded or sent. You may need to click the arrow again after allowing it." = "Запис екрана копіює справжнє зображення піктограми на цю смужку. До дозволу видно піктограму програми. Нічого не записується і не надсилається. Після дозволу може знадобитися ще одне клацання.";

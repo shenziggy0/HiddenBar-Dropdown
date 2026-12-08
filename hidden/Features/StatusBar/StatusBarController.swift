@@ -1287,15 +1287,27 @@ extension StatusBarController {
     }
 
     fileprivate func dropdownIcons(includeAlwaysHidden: Bool) -> [DropdownIcon] {
+        let chosen = HiddenIconChoices.hiddenBundles()
         #if HIDDENBAR_NATIVE_VISIBILITY
         if MenuBarEngineFactory.usesNativeEngine() {
             let allowed: Set<MenuBarSection> = includeAlwaysHidden ? [.hidden, .alwaysHidden] : [.hidden]
-            return MenuBarItemCatalog.shared.entries.compactMap { entry in
+            let fromCatalog = MenuBarItemCatalog.shared.entries.compactMap { entry -> DropdownIcon? in
                 guard allowed.contains(entry.section) else { return nil }
                 return DropdownIcon(bundleIdentifier: entry.bundleIdentifier, name: entry.name)
             }
+            guard !chosen.isEmpty else { return fromCatalog }
+            var byBundle = Dictionary(fromCatalog.map { ($0.bundleIdentifier, $0) }, uniquingKeysWith: { first, _ in first })
+            for bundle in chosen where byBundle[bundle] == nil {
+                byBundle[bundle] = DropdownIcon(bundleIdentifier: bundle, name: HiddenIconChoices.name(for: bundle) ?? bundle)
+            }
+            return chosen.sorted().compactMap { byBundle[$0] }
         }
         #endif
+        if !chosen.isEmpty {
+            return chosen.sorted().map {
+                DropdownIcon(bundleIdentifier: $0, name: HiddenIconChoices.name(for: $0) ?? $0)
+            }
+        }
         return MenuBarGlyphCapture.offscreenStatusIcons()
     }
 

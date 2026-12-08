@@ -328,3 +328,21 @@ Utilisez la fonction de section toujours cachée pour garder vos icônes bien ra
 "This replaces the settings you have now with the ones the App Store version saved." = "Vos réglages actuels seront remplacés par ceux qu’a enregistrés la version de l’App Store.";
 "Restore" = "Restaurer";
 "Settings restored: %d" = "Réglages restaurés : %d";
+
+/* Dropdown fork */
+"Menu bar icons" = "Icônes de la barre de menus";
+"Turn on Hide to put that app in the dropdown and take it off the menu bar. Command-drag still works if you prefer it." = "Activez Masquer pour retirer cette app de la barre de menus et l’afficher dans le menu déroulant. Le glisser avec Commande reste possible.";
+"Turn on Hide to show that app in the dropdown. Command-drag the arrow to push icons off the menu bar." = "Activez Masquer pour afficher cette app dans le menu déroulant. Faites glisser la flèche avec Commande pour pousser les icônes hors de la barre.";
+"On this Mac, one app's menu-bar icons hide together." = "Sur ce Mac, les icônes de barre de menus d’une même app se masquent ensemble.";
+"Hide" = "Masquer";
+"No menu bar icons found yet." = "Aucune icône de barre de menus pour l’instant.";
+"When you click the arrow" = "Quand vous cliquez sur la flèche";
+"In a dropdown" = "Dans un menu déroulant";
+"In the menu bar" = "Dans la barre de menus";
+"A strip of the hidden icons opens under the arrow. The menu bar option widens the bar instead, which is the original behavior." = "Les icônes masquées s’ouvrent en bande sous la flèche. L’option barre de menus l’élargit, ce qui est le comportement d’origine.";
+"No hidden icons" = "Aucune icône masquée";
+"Drag the arrow so the icons you want to hide sit on its hidden side." = "Faites glisser la flèche pour que les icônes à masquer soient de son côté masqué.";
+"Allow Accessibility to open these menus" = "Autoriser l’accessibilité pour ouvrir ces menus";
+"Hidden Bar Dropdown needs Accessibility to press a hidden icon and open that app's menu." = "Hidden Bar Dropdown a besoin de l’accessibilité pour activer une icône masquée et ouvrir le menu de l’app.";
+"Show live icons" = "Afficher les vraies icônes";
+"Allow Screen Recording to copy each hidden icon's picture into this strip. Until then you see the app icon. Nothing is recorded or sent. You may need to click the arrow again after allowing it." = "L’enregistrement de l’écran copie l’image réelle de chaque icône dans cette bande. En attendant, vous voyez l’icône de l’app. Rien n’est enregistré ni envoyé. Il faudra peut-être recliquer la flèche après l’autorisation.";

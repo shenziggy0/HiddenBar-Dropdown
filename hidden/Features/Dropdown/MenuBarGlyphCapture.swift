@@ -87,9 +87,25 @@ enum MenuBarGlyphCapture {
 
     private static var isGrantedCapture: Bool { ScreenRecordingPermission.isGranted }
 
+    /// One status-item window currently in the window list.
+    struct ListedItem: Equatable {
+        var bundleIdentifier: String
+        var appName: String
+        /// Window title when macOS provides one. Empty when the item has no title.
+        var title: String
+        var originX: CGFloat
+    }
+
+    static func listedItems() -> [ListedItem] {
+        return statusWindows().map {
+            ListedItem(bundleIdentifier: $0.bundleIdentifier, appName: $0.name, title: $0.title, originX: $0.bounds.origin.x)
+        }
+    }
+
     private struct StatusWindow {
         var bundleIdentifier: String
         var name: String
+        var title: String
         var windowID: CGWindowID
         var bounds: CGRect
     }
@@ -106,8 +122,11 @@ enum MenuBarGlyphCapture {
                   bounds.width >= 8, bounds.width <= 420, bounds.height >= 8, bounds.height <= 90,
                   let app = NSRunningApplication(processIdentifier: pid),
                   let bundle = app.bundleIdentifier, !bundle.isEmpty else { continue }
+            let title = (info[kCGWindowName as String] as? String)?
+                .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             windows.append(StatusWindow(bundleIdentifier: bundle,
                                         name: app.localizedName ?? bundle,
+                                        title: title,
                                         windowID: CGWindowID(number),
                                         bounds: bounds))
         }

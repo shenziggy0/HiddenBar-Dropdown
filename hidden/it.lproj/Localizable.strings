@@ -328,3 +328,21 @@ Passi per mostrare le icone sempre nascoste:
 "This replaces the settings you have now with the ones the App Store version saved." = "Le impostazioni attuali verranno sostituite da quelle salvate dalla versione dell’App Store.";
 "Restore" = "Ripristina";
 "Settings restored: %d" = "Impostazioni ripristinate: %d";
+
+/* Dropdown fork */
+"Menu bar icons" = "Icone della barra dei menu";
+"Turn on Hide to put that app in the dropdown and take it off the menu bar. Command-drag still works if you prefer it." = "Attiva Nascondi per togliere l’app dalla barra dei menu e metterla nel menu a discesa. Il trascinamento con Comando resta disponibile.";
+"Turn on Hide to show that app in the dropdown. Command-drag the arrow to push icons off the menu bar." = "Attiva Nascondi per mostrare l’app nel menu a discesa. Trascina la freccia con Comando per spingere le icone fuori dalla barra.";
+"On this Mac, one app's menu-bar icons hide together." = "Su questo Mac le icone della barra dei menu di una stessa app si nascondono insieme.";
+"Hide" = "Nascondi";
+"No menu bar icons found yet." = "Nessuna icona della barra dei menu trovata.";
+"When you click the arrow" = "Quando fai clic sulla freccia";
+"In a dropdown" = "In un menu a discesa";
+"In the menu bar" = "Nella barra dei menu";
+"A strip of the hidden icons opens under the arrow. The menu bar option widens the bar instead, which is the original behavior." = "Le icone nascoste si aprono in una striscia sotto la freccia. L’opzione barra dei menu la allarga: è il comportamento originale.";
+"No hidden icons" = "Nessuna icona nascosta";
+"Drag the arrow so the icons you want to hide sit on its hidden side." = "Trascina la freccia in modo che le icone da nascondere stiano sul lato nascosto.";
+"Allow Accessibility to open these menus" = "Consenti Accessibilità per aprire questi menu";
+"Hidden Bar Dropdown needs Accessibility to press a hidden icon and open that app's menu." = "Hidden Bar Dropdown ha bisogno di Accessibilità per premere un’icona nascosta e aprire il menu dell’app.";
+"Show live icons" = "Mostra le icone vere";
+"Allow Screen Recording to copy each hidden icon's picture into this strip. Until then you see the app icon. Nothing is recorded or sent. You may need to click the arrow again after allowing it." = "La registrazione dello schermo copia l’immagine reale di ogni icona in questa striscia. Fino ad allora vedi l’icona dell’app. Nulla viene registrato o inviato. Dopo il consenso potresti dover rifare clic sulla freccia.";

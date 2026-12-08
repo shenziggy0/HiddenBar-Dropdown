@@ -25,6 +25,8 @@
 
 点击箭头时，被隐藏的图标默认出现在菜单栏**下方的一条下拉条**里，而不是把菜单栏横向撑开。点下拉条里的图标会打开那个应用自己的菜单。设置里可以把「点击箭头时」改回「在菜单栏中展开」，那就是原来的做法。
 
+设置里的「菜单栏图标」列出当前正在显示的菜单栏图标（名称和图标）。打开「隐藏」后，该应用会离开菜单栏并进入下拉条，不用按住 Command 拖动。拖动仍然可以当作备用。同一应用的多个图标在这台 macOS 上会一起隐藏。
+
 应用显示名为 **Hidden Bar Dropdown**，Bundle ID 为 `com.shenziggy0.hiddenbar-dropdown`，可以和原来的 Hidden Bar 同时安装。登录时打开使用系统的 `SMAppService.mainApp`（1.11 起已不再带独立的 Launcher 辅助程序），登录项跟着这个新的 Bundle ID。
 
 需要两项权限，都会在用到时说明：
@@ -37,6 +39,8 @@
 This is a fork of [Hidden Bar](https://github.com/consolelabs/hidden) (upstream was dwarvesf/hidden, MIT). Original attribution and the MIT license stay in [LICENSE](LICENSE). There is no paywall and no telemetry.
 
 Clicking the arrow opens the hidden icons in a **strip under the menu bar** by default, instead of widening the menu bar. Clicking an icon in the strip opens that app's own menu. Settings → “When you click the arrow” → “In the menu bar” keeps the original inline behavior.
+
+Settings → “Menu bar icons” lists the menu-bar icons that are on screen now (name and icon). Turn on Hide and that app leaves the menu bar and shows up in the dropdown, without a Command-drag. Dragging still works as a fallback. On this macOS, every icon that belongs to one app hides together.
 
 The display name is **Hidden Bar Dropdown** and the bundle id is `com.shenziggy0.hiddenbar-dropdown`, so it can sit next to the original Hidden Bar. Launch at login uses `SMAppService.mainApp` (the separate launcher helper was removed upstream in 1.11) and follows this bundle id.
 

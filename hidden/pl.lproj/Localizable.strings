@@ -326,3 +326,21 @@ Jak wyświetlić ikony „Zawsze ukryte”:
 "This replaces the settings you have now with the ones the App Store version saved." = "Obecne ustawienia zostaną zastąpione tymi, które zapisała wersja z App Store.";
 "Restore" = "Przywróć";
 "Settings restored: %d" = "Przywrócone ustawienia: %d";
+
+/* Dropdown fork */
+"Menu bar icons" = "Ikony paska menu";
+"Turn on Hide to put that app in the dropdown and take it off the menu bar. Command-drag still works if you prefer it." = "Włącz Ukryj, aby zdjąć aplikację z paska menu i umieścić ją na liście. Przeciąganie z Command nadal działa.";
+"Turn on Hide to show that app in the dropdown. Command-drag the arrow to push icons off the menu bar." = "Włącz Ukryj, aby pokazać aplikację na liście. Przeciągnij strzałkę z Command, aby zepchnąć ikony z paska.";
+"On this Mac, one app's menu-bar icons hide together." = "Na tym Macu ikony paska menu jednej aplikacji ukrywają się razem.";
+"Hide" = "Ukryj";
+"No menu bar icons found yet." = "Nie znaleziono jeszcze ikon paska menu.";
+"When you click the arrow" = "Po kliknięciu strzałki";
+"In a dropdown" = "Na liście rozwijanej";
+"In the menu bar" = "Na pasku menu";
+"A strip of the hidden icons opens under the arrow. The menu bar option widens the bar instead, which is the original behavior." = "Ukryte ikony otwierają się w pasku pod strzałką. Opcja paska menu go poszerza — to dawne zachowanie.";
+"No hidden icons" = "Brak ukrytych ikon";
+"Drag the arrow so the icons you want to hide sit on its hidden side." = "Przeciągnij strzałkę tak, aby ikony do ukrycia były po jej ukrytej stronie.";
+"Allow Accessibility to open these menus" = "Zezwól na dostępność, aby otwierać te menu";
+"Hidden Bar Dropdown needs Accessibility to press a hidden icon and open that app's menu." = "Hidden Bar Dropdown potrzebuje dostępności, aby nacisnąć ukrytą ikonę i otworzyć menu aplikacji.";
+"Show live icons" = "Pokaż prawdziwe ikony";
+"Allow Screen Recording to copy each hidden icon's picture into this strip. Until then you see the app icon. Nothing is recorded or sent. You may need to click the arrow again after allowing it." = "Nagrywanie ekranu kopiuje prawdziwy obraz ikony na ten pasek. Do tego czasu widać ikonę aplikacji. Nic nie jest nagrywane ani wysyłane. Po zezwoleniu może być potrzebne ponowne kliknięcie strzałki.";

@@ -93,6 +93,9 @@ class PreferencesViewController: SettingsPaneController {
         ]
         everydayRows.append(contentsOf: findHiddenIconRows())
         addSection(nil, rows: everydayRows, spacingBefore: 16)
+        let iconPicker = HiddenIconsPickerView()
+        onRefresh { [weak iconPicker] in iconPicker?.reload() }
+        addSection("Menu bar icons".localized, rows: [iconPicker])
         addRevealSection(hover: hover)
         #if HIDDENBAR_NATIVE_VISIBILITY
         if context.usesNativeEngine {

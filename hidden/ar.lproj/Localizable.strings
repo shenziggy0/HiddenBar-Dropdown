@@ -327,3 +327,21 @@
 "This replaces the settings you have now with the ones the App Store version saved." = "سيؤدي هذا إلى استبدال إعداداتك الحالية بالإعدادات التي حفظها إصدار App Store.";
 "Restore" = "استعادة";
 "Settings restored: %d" = "تمت استعادة الإعدادات: %d";
+
+/* Dropdown fork */
+"Menu bar icons" = "أيقونات شريط القائمة";
+"Turn on Hide to put that app in the dropdown and take it off the menu bar. Command-drag still works if you prefer it." = "فعّل الإخفاء ليغادر التطبيق شريط القائمة ويظهر في القائمة المنسدلة. السحب مع Command ما زال متاحًا.";
+"Turn on Hide to show that app in the dropdown. Command-drag the arrow to push icons off the menu bar." = "فعّل الإخفاء ليظهر التطبيق في القائمة المنسدلة. اسحب السهم مع Command لدفع الأيقونات خارج الشريط.";
+"On this Mac, one app's menu-bar icons hide together." = "على هذا الـ Mac تُخفى أيقونات شريط القائمة للتطبيق الواحد معًا.";
+"Hide" = "إخفاء";
+"No menu bar icons found yet." = "لم يُعثر على أيقونات شريط القائمة بعد.";
+"When you click the arrow" = "عند النقر على السهم";
+"In a dropdown" = "في قائمة منسدلة";
+"In the menu bar" = "في شريط القائمة";
+"A strip of the hidden icons opens under the arrow. The menu bar option widens the bar instead, which is the original behavior." = "تظهر الأيقونات المخفية في شريط تحت السهم. خيار شريط القائمة يوسّعه، وهذا السلوك الأصلي.";
+"No hidden icons" = "لا توجد أيقونات مخفية";
+"Drag the arrow so the icons you want to hide sit on its hidden side." = "اسحب السهم بحيث تقف الأيقونات التي تريد إخفاءها في جهته المخفية.";
+"Allow Accessibility to open these menus" = "اسمح بإمكانية الوصول لفتح هذه القوائم";
+"Hidden Bar Dropdown needs Accessibility to press a hidden icon and open that app's menu." = "يحتاج Hidden Bar Dropdown إلى إمكانية الوصول للضغط على أيقونة مخفية وفتح قائمة التطبيق.";
+"Show live icons" = "إظهار الأيقونات الحقيقية";
+"Allow Screen Recording to copy each hidden icon's picture into this strip. Until then you see the app icon. Nothing is recorded or sent. You may need to click the arrow again after allowing it." = "يسجّل تسجيل الشاشة صورة كل أيقونة مخفية في هذا الشريط. حتى ذلك ترى أيقونة التطبيق. لا يُحفظ شيء ولا يُرسل. قد تحتاج إلى النقر على السهم مجددًا بعد السماح.";

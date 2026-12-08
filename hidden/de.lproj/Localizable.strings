@@ -326,3 +326,21 @@ Zum Anzeigen der permanent ausgeblendeten Symbole:
 "This replaces the settings you have now with the ones the App Store version saved." = "Dadurch werden deine aktuellen Einstellungen durch die ersetzt, die die App-Store-Version gespeichert hat.";
 "Restore" = "Wiederherstellen";
 "Settings restored: %d" = "Einstellungen wiederhergestellt: %d";
+
+/* Dropdown fork */
+"Menu bar icons" = "Menüleisten-Symbole";
+"Turn on Hide to put that app in the dropdown and take it off the menu bar. Command-drag still works if you prefer it." = "Mit „Ausblenden“ verschwindet die App aus der Menüleiste und erscheint im Dropdown. Ziehen mit der Befehlstaste funktioniert weiter.";
+"Turn on Hide to show that app in the dropdown. Command-drag the arrow to push icons off the menu bar." = "Mit „Ausblenden“ erscheint die App im Dropdown. Ziehen Sie den Pfeil mit der Befehlstaste, um Symbole aus der Menüleiste zu schieben.";
+"On this Mac, one app's menu-bar icons hide together." = "Auf diesem Mac werden alle Menüleisten-Symbole einer App gemeinsam ausgeblendet.";
+"Hide" = "Ausblenden";
+"No menu bar icons found yet." = "Noch keine Menüleisten-Symbole gefunden.";
+"When you click the arrow" = "Wenn Sie auf den Pfeil klicken";
+"In a dropdown" = "In einem Dropdown";
+"In the menu bar" = "In der Menüleiste";
+"A strip of the hidden icons opens under the arrow. The menu bar option widens the bar instead, which is the original behavior." = "Die versteckten Symbole erscheinen in einer Leiste unter dem Pfeil. Die Menüleiste verbreitert die Leiste, das ist das ursprüngliche Verhalten.";
+"No hidden icons" = "Keine versteckten Symbole";
+"Drag the arrow so the icons you want to hide sit on its hidden side." = "Ziehen Sie den Pfeil so, dass die Symbole, die Sie verstecken wollen, auf seiner versteckten Seite liegen.";
+"Allow Accessibility to open these menus" = "Bedienungshilfen erlauben, um diese Menüs zu öffnen";
+"Hidden Bar Dropdown needs Accessibility to press a hidden icon and open that app's menu." = "Hidden Bar Dropdown braucht die Bedienungshilfen, um ein verstecktes Symbol zu drücken und das Menü der App zu öffnen.";
+"Show live icons" = "Echte Symbole zeigen";
+"Allow Screen Recording to copy each hidden icon's picture into this strip. Until then you see the app icon. Nothing is recorded or sent. You may need to click the arrow again after allowing it." = "Die Bildschirmaufnahme kopiert das echte Menüleistenbild in diese Leiste. Bis dahin sehen Sie das App-Symbol. Nichts wird aufgezeichnet oder gesendet. Danach müssen Sie den Pfeil möglicherweise erneut klicken.";

@@ -325,3 +325,21 @@ Passos para ver os ícones sempre ocultos:
 "This replaces the settings you have now with the ones the App Store version saved." = "Isto substitui os ajustes que você tem agora pelos que a versão da App Store salvou.";
 "Restore" = "Restaurar";
 "Settings restored: %d" = "Ajustes restaurados: %d";
+
+/* Dropdown fork */
+"Menu bar icons" = "Ícones da barra de menus";
+"Turn on Hide to put that app in the dropdown and take it off the menu bar. Command-drag still works if you prefer it." = "Ative Ocultar para tirar o app da barra de menus e colocá-lo no menu suspenso. Arrastar com Command continua funcionando.";
+"Turn on Hide to show that app in the dropdown. Command-drag the arrow to push icons off the menu bar." = "Ative Ocultar para mostrar o app no menu suspenso. Arraste a seta com Command para empurrar os ícones para fora da barra.";
+"On this Mac, one app's menu-bar icons hide together." = "Neste Mac, os ícones da barra de menus de um mesmo app se ocultam juntos.";
+"Hide" = "Ocultar";
+"No menu bar icons found yet." = "Nenhum ícone da barra de menus ainda.";
+"When you click the arrow" = "Ao clicar na seta";
+"In a dropdown" = "Num menu suspenso";
+"In the menu bar" = "Na barra de menus";
+"A strip of the hidden icons opens under the arrow. The menu bar option widens the bar instead, which is the original behavior." = "Os ícones ocultos abrem numa faixa sob a seta. A opção da barra de menus a alarga, que é o comportamento original.";
+"No hidden icons" = "Nenhum ícone oculto";
+"Drag the arrow so the icons you want to hide sit on its hidden side." = "Arraste a seta para que os ícones que você quer ocultar fiquem do lado oculto.";
+"Allow Accessibility to open these menus" = "Permitir Acessibilidade para abrir estes menus";
+"Hidden Bar Dropdown needs Accessibility to press a hidden icon and open that app's menu." = "O Hidden Bar Dropdown precisa de Acessibilidade para pressionar um ícone oculto e abrir o menu do app.";
+"Show live icons" = "Mostrar ícones reais";
+"Allow Screen Recording to copy each hidden icon's picture into this strip. Until then you see the app icon. Nothing is recorded or sent. You may need to click the arrow again after allowing it." = "A Gravação de Tela copia a imagem real de cada ícone para esta faixa. Até lá você vê o ícone do app. Nada é gravado ou enviado. Depois de permitir, talvez seja preciso clicar na seta de novo.";

@@ -325,3 +325,21 @@ Steps to view always hidden icons:
 "This replaces the settings you have now with the ones the App Store version saved." = "This replaces the settings you have now with the ones the App Store version saved.";
 "Restore" = "Restore";
 "Settings restored: %d" = "Settings restored: %d";
+
+/* Dropdown fork */
+"Menu bar icons" = "Menu bar icons";
+"Turn on Hide to put that app in the dropdown and take it off the menu bar. Command-drag still works if you prefer it." = "Turn on Hide to put that app in the dropdown and take it off the menu bar. Command-drag still works if you prefer it.";
+"Turn on Hide to show that app in the dropdown. Command-drag the arrow to push icons off the menu bar." = "Turn on Hide to show that app in the dropdown. Command-drag the arrow to push icons off the menu bar.";
+"On this Mac, one app's menu-bar icons hide together." = "On this Mac, one app's menu-bar icons hide together.";
+"Hide" = "Hide";
+"No menu bar icons found yet." = "No menu bar icons found yet.";
+"When you click the arrow" = "When you click the arrow";
+"In a dropdown" = "In a dropdown";
+"In the menu bar" = "In the menu bar";
+"A strip of the hidden icons opens under the arrow. The menu bar option widens the bar instead, which is the original behavior." = "A strip of the hidden icons opens under the arrow. The menu bar option widens the bar instead, which is the original behavior.";
+"No hidden icons" = "No hidden icons";
+"Drag the arrow so the icons you want to hide sit on its hidden side." = "Drag the arrow so the icons you want to hide sit on its hidden side.";
+"Allow Accessibility to open these menus" = "Allow Accessibility to open these menus";
+"Hidden Bar Dropdown needs Accessibility to press a hidden icon and open that app's menu." = "Hidden Bar Dropdown needs Accessibility to press a hidden icon and open that app's menu.";
+"Show live icons" = "Show live icons";
+"Allow Screen Recording to copy each hidden icon's picture into this strip. Until then you see the app icon. Nothing is recorded or sent. You may need to click the arrow again after allowing it." = "Allow Screen Recording to copy each hidden icon's picture into this strip. Until then you see the app icon. Nothing is recorded or sent. You may need to click the arrow again after allowing it.";

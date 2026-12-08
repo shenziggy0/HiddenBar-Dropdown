@@ -327,3 +327,21 @@ Her zaman gizli simgeleri görüntüleme adımları:
 "This replaces the settings you have now with the ones the App Store version saved." = "Bu işlem, mevcut ayarlarınızın yerine App Store sürümünün kaydettiği ayarları koyar.";
 "Restore" = "Geri Yükle";
 "Settings restored: %d" = "Geri yüklenen ayarlar: %d";
+
+/* Dropdown fork */
+"Menu bar icons" = "Menü çubuğu simgeleri";
+"Turn on Hide to put that app in the dropdown and take it off the menu bar. Command-drag still works if you prefer it." = "Gizle’yi açınca uygulama menü çubuğundan çıkar ve açılır listeye girer. Command ile sürükleme duruyor.";
+"Turn on Hide to show that app in the dropdown. Command-drag the arrow to push icons off the menu bar." = "Gizle’yi açınca uygulama açılır listede görünür. Oku Command ile sürükleyerek simgeleri çubuktan itin.";
+"On this Mac, one app's menu-bar icons hide together." = "Bu Mac’te bir uygulamanın menü çubuğu simgeleri birlikte gizlenir.";
+"Hide" = "Gizle";
+"No menu bar icons found yet." = "Henüz menü çubuğu simgesi yok.";
+"When you click the arrow" = "Oka tıkladığınızda";
+"In a dropdown" = "Açılır listede";
+"In the menu bar" = "Menü çubuğunda";
+"A strip of the hidden icons opens under the arrow. The menu bar option widens the bar instead, which is the original behavior." = "Gizli simgeler okun altında bir şerit olarak açılır. Menü çubuğu seçeneği çubuğu genişletir; bu eski davranıştır.";
+"No hidden icons" = "Gizli simge yok";
+"Drag the arrow so the icons you want to hide sit on its hidden side." = "Gizlemek istediğiniz simgeler okun gizli tarafında kalsın diye oku sürükleyin.";
+"Allow Accessibility to open these menus" = "Bu menüleri açmak için Erişilebilirlik’e izin verin";
+"Hidden Bar Dropdown needs Accessibility to press a hidden icon and open that app's menu." = "Hidden Bar Dropdown, gizli simgeye basıp uygulamanın menüsünü açmak için Erişilebilirlik ister.";
+"Show live icons" = "Canlı simgeleri göster";
+"Allow Screen Recording to copy each hidden icon's picture into this strip. Until then you see the app icon. Nothing is recorded or sent. You may need to click the arrow again after allowing it." = "Ekran Kaydı, her gizli simgenin resmini bu şeride kopyalar. İzin verene kadar uygulama simgesi görünür. Hiçbir şey kaydedilmez veya gönderilmez. İzinden sonra oka yeniden tıklamanız gerekebilir.";

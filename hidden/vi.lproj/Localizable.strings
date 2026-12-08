@@ -326,3 +326,21 @@ Các bước xem biểu tượng luôn ẩn:
 "This replaces the settings you have now with the ones the App Store version saved." = "Thao tác này thay cài đặt hiện tại của bạn bằng các cài đặt mà phiên bản App Store đã lưu.";
 "Restore" = "Khôi phục";
 "Settings restored: %d" = "Đã khôi phục cài đặt: %d";
+
+/* Dropdown fork */
+"Menu bar icons" = "Biểu tượng thanh menu";
+"Turn on Hide to put that app in the dropdown and take it off the menu bar. Command-drag still works if you prefer it." = "Bật Ẩn để đưa ứng dụng khỏi thanh menu và vào danh sách thả xuống. Kéo với phím Command vẫn dùng được.";
+"Turn on Hide to show that app in the dropdown. Command-drag the arrow to push icons off the menu bar." = "Bật Ẩn để hiện ứng dụng trong danh sách thả xuống. Kéo mũi tên với Command để đẩy biểu tượng ra khỏi thanh menu.";
+"On this Mac, one app's menu-bar icons hide together." = "Trên máy Mac này, các biểu tượng thanh menu của cùng một ứng dụng được ẩn cùng nhau.";
+"Hide" = "Ẩn";
+"No menu bar icons found yet." = "Chưa thấy biểu tượng thanh menu.";
+"When you click the arrow" = "Khi bạn bấm mũi tên";
+"In a dropdown" = "Trong danh sách thả xuống";
+"In the menu bar" = "Trên thanh menu";
+"A strip of the hidden icons opens under the arrow. The menu bar option widens the bar instead, which is the original behavior." = "Biểu tượng đã ẩn mở thành một dải dưới mũi tên. Chọn thanh menu sẽ làm thanh rộng ra, đó là cách cũ.";
+"No hidden icons" = "Không có biểu tượng bị ẩn";
+"Drag the arrow so the icons you want to hide sit on its hidden side." = "Kéo mũi tên sao cho biểu tượng muốn ẩn nằm ở phía bị giấu.";
+"Allow Accessibility to open these menus" = "Cho phép Trợ năng để mở các menu này";
+"Hidden Bar Dropdown needs Accessibility to press a hidden icon and open that app's menu." = "Hidden Bar Dropdown cần Trợ năng để bấm biểu tượng đã ẩn và mở menu của ứng dụng.";
+"Show live icons" = "Hiện biểu tượng thật";
+"Allow Screen Recording to copy each hidden icon's picture into this strip. Until then you see the app icon. Nothing is recorded or sent. You may need to click the arrow again after allowing it." = "Ghi màn hình sẽ chép hình thật của từng biểu tượng vào dải này. Trước khi cho phép, bạn thấy biểu tượng ứng dụng. Không có gì được ghi hay gửi đi. Sau khi cho phép có thể cần bấm mũi tên lần nữa.";

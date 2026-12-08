@@ -326,3 +326,21 @@
 "This replaces the settings you have now with the ones the App Store version saved." = "Ovo zamjenjuje tvoje trenutne postavke onima koje je spremila App Store verzija.";
 "Restore" = "Vrati";
 "Settings restored: %d" = "Vraćene postavke: %d";
+
+/* Dropdown fork */
+"Menu bar icons" = "Ikone trake izbornika";
+"Turn on Hide to put that app in the dropdown and take it off the menu bar. Command-drag still works if you prefer it." = "Uključite Sakrij da aplikacija siđe s trake izbornika i uđe u padajući izbornik. Povlačenje uz Command i dalje radi.";
+"Turn on Hide to show that app in the dropdown. Command-drag the arrow to push icons off the menu bar." = "Uključite Sakrij da se aplikacija pojavi u padajućem izborniku. Povucite strelicu uz Command da gurnete ikone s trake.";
+"On this Mac, one app's menu-bar icons hide together." = "Na ovom Macu ikone trake izbornika jedne aplikacije skrivaju se zajedno.";
+"Hide" = "Sakrij";
+"No menu bar icons found yet." = "Još nema ikona trake izbornika.";
+"When you click the arrow" = "Kad kliknete strelicu";
+"In a dropdown" = "U padajućem izborniku";
+"In the menu bar" = "Na traci izbornika";
+"A strip of the hidden icons opens under the arrow. The menu bar option widens the bar instead, which is the original behavior." = "Skrivene ikone otvaraju se u traci ispod strelice. Opcija trake izbornika je proširuje, što je staro ponašanje.";
+"No hidden icons" = "Nema skrivenih ikona";
+"Drag the arrow so the icons you want to hide sit on its hidden side." = "Povucite strelicu tako da ikone koje želite sakriti budu na njezinoj skrivenoj strani.";
+"Allow Accessibility to open these menus" = "Dopustite pristupačnost da biste otvorili ove izbornike";
+"Hidden Bar Dropdown needs Accessibility to press a hidden icon and open that app's menu." = "Hidden Bar Dropdown treba pristupačnost da pritisne skrivenu ikonu i otvori izbornik aplikacije.";
+"Show live icons" = "Prikaži stvarne ikone";
+"Allow Screen Recording to copy each hidden icon's picture into this strip. Until then you see the app icon. Nothing is recorded or sent. You may need to click the arrow again after allowing it." = "Snimanje zaslona kopira pravu sliku ikone u ovu traku. Do dopuštenja vidite ikonu aplikacije. Ništa se ne snima ni šalje. Nakon dopuštenja možda trebate opet kliknuti strelicu.";

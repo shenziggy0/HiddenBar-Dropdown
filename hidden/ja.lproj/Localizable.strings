@@ -325,3 +325,21 @@
 "This replaces the settings you have now with the ones the App Store version saved." = "現在の設定は、App Store 版が保存した設定に置き換えられます。";
 "Restore" = "復元";
 "Settings restored: %d" = "復元した設定: %d";
+
+/* Dropdown fork */
+"Menu bar icons" = "メニューバーのアイコン";
+"Turn on Hide to put that app in the dropdown and take it off the menu bar. Command-drag still works if you prefer it." = "「隠す」をオンにすると、そのアプリはメニューバーから外れ、ドロップダウンに入ります。Command キーを押しながらのドラッグも引き続き使えます。";
+"Turn on Hide to show that app in the dropdown. Command-drag the arrow to push icons off the menu bar." = "「隠す」をオンにすると、そのアプリがドロップダウンに出ます。矢印を Command ドラッグすると、アイコンをメニューバーの外へ押せます。";
+"On this Mac, one app's menu-bar icons hide together." = "この Mac では、同じアプリのメニューバーアイコンはまとめて隠れます。";
+"Hide" = "隠す";
+"No menu bar icons found yet." = "メニューバーのアイコンはまだ見つかりません。";
+"When you click the arrow" = "矢印をクリックしたとき";
+"In a dropdown" = "ドロップダウンで表示";
+"In the menu bar" = "メニューバー上で展開";
+"A strip of the hidden icons opens under the arrow. The menu bar option widens the bar instead, which is the original behavior." = "隠したアイコンは矢印の下に一列で開きます。メニューバーを選ぶとバーが広がり、これが従来の動作です。";
+"No hidden icons" = "隠しているアイコンはありません";
+"Drag the arrow so the icons you want to hide sit on its hidden side." = "隠したいアイコンが矢印の隠れる側に来るように、矢印をドラッグしてください。";
+"Allow Accessibility to open these menus" = "これらのメニューを開くためにアクセシビリティを許可";
+"Hidden Bar Dropdown needs Accessibility to press a hidden icon and open that app's menu." = "Hidden Bar Dropdown が隠したアイコンを押してそのアプリのメニューを開くには、アクセシビリティが必要です。";
+"Show live icons" = "実際のアイコンを表示";
+"Allow Screen Recording to copy each hidden icon's picture into this strip. Until then you see the app icon. Nothing is recorded or sent. You may need to click the arrow again after allowing it." = "画面収録を許可すると、この列にメニューバーの実際の絵がコピーされます。許可するまではアプリのアイコンです。録画も送信もされません。許可したあと、矢印をもう一度クリックする必要がある場合があります。";

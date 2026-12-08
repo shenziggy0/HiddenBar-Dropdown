@@ -328,3 +328,21 @@
 "This replaces the settings you have now with the ones the App Store version saved." = "这将用 App Store 版保存的设置替换您当前的设置。";
 "Restore" = "恢复";
 "Settings restored: %d" = "已恢复的设置数：%d";
+
+/* Dropdown fork */
+"Menu bar icons" = "菜单栏图标";
+"Turn on Hide to put that app in the dropdown and take it off the menu bar. Command-drag still works if you prefer it." = "打开「隐藏」后，该应用会离开菜单栏并出现在下拉条里。如果你更习惯，仍可以按住 Command 拖动。";
+"Turn on Hide to show that app in the dropdown. Command-drag the arrow to push icons off the menu bar." = "打开「隐藏」后，该应用会出现在下拉条里。按住 Command 拖动箭头，可以把图标推出菜单栏。";
+"On this Mac, one app's menu-bar icons hide together." = "在这台 Mac 上，同一个应用的菜单栏图标会一起隐藏。";
+"Hide" = "隐藏";
+"No menu bar icons found yet." = "还没有找到菜单栏图标。";
+"When you click the arrow" = "点击箭头时";
+"In a dropdown" = "在下拉条中显示";
+"In the menu bar" = "在菜单栏中展开";
+"A strip of the hidden icons opens under the arrow. The menu bar option widens the bar instead, which is the original behavior." = "隐藏的图标会在箭头下方排成一条。选择菜单栏则会加宽菜单栏，这是原来的做法。";
+"No hidden icons" = "没有隐藏的图标";
+"Drag the arrow so the icons you want to hide sit on its hidden side." = "按住 Command 拖动箭头，让要隐藏的图标位于它的隐藏一侧。";
+"Allow Accessibility to open these menus" = "允许辅助功能以打开这些菜单";
+"Hidden Bar Dropdown needs Accessibility to press a hidden icon and open that app's menu." = "Hidden Bar Dropdown 需要辅助功能权限，才能点按隐藏图标并打开该应用自己的菜单。";
+"Show live icons" = "显示真实图标";
+"Allow Screen Recording to copy each hidden icon's picture into this strip. Until then you see the app icon. Nothing is recorded or sent. You may need to click the arrow again after allowing it." = "允许屏幕录制后，下拉条会显示菜单栏里的真实图标。在此之前显示的是各应用的图标。不会录制或发送任何内容。允许之后可能需要再点一次箭头。";
