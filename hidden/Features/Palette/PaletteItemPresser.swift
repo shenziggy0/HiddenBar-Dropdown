@@ -30,14 +30,24 @@ enum PaletteItemPresser {
     }
 
     static func isMenuOpen(bundle: String) -> Bool {
+        return !menuWindowIDs(bundle: bundle).isEmpty
+    }
+
+    /// High windows this app already has. A dropdown click treats only a new one
+    /// as its menu, so a notch or overlay that is always up does not keep the
+    /// icon on the menu bar.
+    static func menuWindowIDs(bundle: String) -> Set<CGWindowID> {
         let pids = Set(runningPids(of: bundle))
         guard !pids.isEmpty,
-              let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] else { return false }
-        return windows.contains { window in
+              let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] else { return [] }
+        var ids = Set<CGWindowID>()
+        for window in windows {
             guard let pid = window[kCGWindowOwnerPID as String] as? pid_t, pids.contains(pid),
-                  let layer = window[kCGWindowLayer as String] as? Int else { return false }
-            return layer >= menuWindowLayer
+                  let layer = window[kCGWindowLayer as String] as? Int, layer >= menuWindowLayer,
+                  let number = window[kCGWindowNumber as String] as? UInt32 else { continue }
+            ids.insert(CGWindowID(number))
         }
+        return ids
     }
 
     static func isActive(bundle: String) -> Bool {

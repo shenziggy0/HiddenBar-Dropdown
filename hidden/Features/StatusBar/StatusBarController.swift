@@ -1282,6 +1282,20 @@ extension StatusBarController {
 }
 
 // MARK: - Dropdown strip
+
+/// Windows at menu level that an app already had before the dropdown pressed it.
+final class DropdownMenuBaseline {
+    private var ids: Set<CGWindowID> = []
+
+    func capture(_ bundle: String) {
+        ids = PaletteItemPresser.menuWindowIDs(bundle: bundle)
+    }
+
+    func openedSinceCapture(_ bundle: String) -> Bool {
+        return !PaletteItemPresser.menuWindowIDs(bundle: bundle).subtracting(ids).isEmpty
+    }
+}
+
 extension StatusBarController {
     /// Click, hotkey, hover, and the reveal gestures. Dropdown keeps the bar collapsed.
     fileprivate func revealHiddenIcons() {
@@ -1320,6 +1334,11 @@ extension StatusBarController {
     fileprivate func makeDropdownReveal() -> PaletteRevealSession {
         var timing = PaletteRevealSession.Timing()
         timing.liftSettle = 0.12
+        // Menus that never take focus are put back quickly. A real new menu
+        // window is followed until it closes.
+        timing.panelGrace = 1.2
+        timing.panelCap = 6
+        let menus = DropdownMenuBaseline()
         return PaletteRevealSession(
             timing: timing,
             now: { ProcessInfo.processInfo.systemUptime },
@@ -1328,8 +1347,11 @@ extension StatusBarController {
                 guard let self else { return done(.unavailable) }
                 self.menuBarEngine.allowTemporarily(bundle, completion: done)
             },
-            press: { bundle, done in PaletteItemPresser.press(bundle: bundle, completion: done) },
-            menuIsOpen: { PaletteItemPresser.isMenuOpen(bundle: $0) },
+            press: { bundle, done in
+                menus.capture(bundle)
+                PaletteItemPresser.press(bundle: bundle, completion: done)
+            },
+            menuIsOpen: { menus.openedSinceCapture($0) },
             appIsActive: { PaletteItemPresser.isActive(bundle: $0) },
             restore: { [weak self] in self?.menuBarEngine.endTemporaryAllow() })
     }
