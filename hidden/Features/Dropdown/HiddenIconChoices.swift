@@ -38,6 +38,35 @@ enum HiddenIconChoices {
         Set(records().values.filter(\.hidden).map(\.bundleIdentifier))
     }
 
+    /// Every app that is hidden right now, whichever way it got there: the Hide
+    /// switch, the pinned section, the last menu-bar read, or an icon sitting
+    /// off the menu bar.
+    static func effectivelyHiddenBundles() -> Set<String> {
+        var set = hiddenBundles()
+        for (bundle, section) in UserDefaultsPinnedSections().sections where section != .visible {
+            set.insert(bundle)
+        }
+        #if HIDDENBAR_NATIVE_VISIBILITY
+        for entry in MenuBarItemCatalog.shared.entries where entry.section != .visible {
+            set.insert(entry.bundleIdentifier)
+        }
+        #endif
+        for icon in MenuBarGlyphCapture.offscreenStatusIcons() {
+            set.insert(icon.bundleIdentifier)
+        }
+        set.remove(Bundle.main.bundleIdentifier ?? "")
+        return set
+    }
+
+    /// Puts the Hide switches that are on back into the pinned hidden section.
+    /// A click in the dropdown must not leave an app visible, and a previous
+    /// click must not stay visible either.
+    static func reapplySavedHides() {
+        for bundle in hiddenBundles() {
+            HiddenIconEnforcer.apply(bundle: bundle, hidden: true)
+        }
+    }
+
     static func name(for bundle: String) -> String? {
         if let record = records().values.first(where: { $0.bundleIdentifier == bundle && !$0.name.isEmpty }) {
             return record.name
@@ -73,9 +102,16 @@ enum HiddenIconChoices {
     /// icons the user hid (their windows leave the list once macOS hides them).
     static func rows() -> [Row] {
         let saved = records()
-        let live = liveRows(saved: saved)
         var byKey: [String: Row] = [:]
-        for row in live { byKey[row.key] = row }
+        for row in liveRows(saved: saved) { byKey[row.key] = row }
+        let covered = Set(byKey.values.map(\.bundleIdentifier))
+        for bundle in effectivelyHiddenBundles() where !covered.contains(bundle) {
+            let itemKey = key(bundle: bundle, title: "")
+            let record = saved[itemKey] ?? saved[bundle]
+            byKey[itemKey] = Row(key: itemKey, bundleIdentifier: bundle, title: record?.title ?? "",
+                                 name: record?.name ?? name(for: bundle) ?? bundle,
+                                 hidden: rowIsHidden(bundle: bundle, title: "", saved: saved))
+        }
         for (key, record) in saved where record.hidden && byKey[key] == nil {
             byKey[key] = Row(key: key, bundleIdentifier: record.bundleIdentifier, title: record.title,
                              name: record.name, hidden: true)
@@ -83,6 +119,18 @@ enum HiddenIconChoices {
         return byKey.values.sorted {
             $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending
         }
+    }
+
+    /// A saved switch wins. Otherwise an app already in the hidden section is on.
+    private static func rowIsHidden(bundle: String, title: String, saved: [String: Record]) -> Bool {
+        let itemKey = key(bundle: bundle, title: title)
+        if let record = saved[itemKey] { return record.hidden }
+        if title.isEmpty, let record = saved[bundle] { return record.hidden }
+        if let section = UserDefaultsPinnedSections().sections[bundle], section != .visible { return true }
+        #if HIDDENBAR_NATIVE_VISIBILITY
+        if let entry = MenuBarItemCatalog.shared.entry(for: bundle), entry.section != .visible { return true }
+        #endif
+        return false
     }
 
     private static func liveRows(saved: [String: Record]) -> [Row] {
@@ -98,9 +146,8 @@ enum HiddenIconChoices {
                 title = String(index)
             }
             let itemKey = key(bundle: item.bundleIdentifier, title: title)
-            let hidden = saved[itemKey]?.hidden ?? saved[item.bundleIdentifier]?.hidden ?? false
             return Row(key: itemKey, bundleIdentifier: item.bundleIdentifier, title: title,
-                       name: item.appName, hidden: hidden)
+                       name: item.appName, hidden: rowIsHidden(bundle: item.bundleIdentifier, title: title, saved: saved))
         }
     }
 

@@ -287,6 +287,9 @@ class StatusBarController: MenuBarItemProvider {
                 self?.paletteSession?.userChangedBar()
                 #endif
             }
+            // After the engine is listening: a Hide switch that is on goes back
+            // to the hidden section if a dropdown click previously wrote it visible.
+            HiddenIconChoices.reapplySavedHides()
             #if HIDDENBAR_NATIVE_VISIBILITY
             presentationController = PresentationController(engine: native, arrowButton: { [weak self] in self?.btnExpandCollapse.button })
             #endif
@@ -458,7 +461,12 @@ class StatusBarController: MenuBarItemProvider {
         if isToggle {return}
         isToggle = true
         if fullBarOnce && isCollapsed { fullBarThisExpansion = true }
-        menuBarEngine.userChangedBar()
+        // A dropdown open must not cancel a click that is putting an icon back.
+        // Only a real expand or collapse of the menu bar does that.
+        let opensDropdown = Preferences.usesDropdown && !fullBarOnce && isCollapsed
+        if !opensDropdown {
+            menuBarEngine.userChangedBar()
+        }
         // Without Accessibility the collapse below hides nothing; show the
         // Preferences, which explain what is missing, instead of a dead click.
         if AccessibilityPermission.shared.arrowClickOpensPreferences(isCollapsed: isCollapsed) {
@@ -1277,38 +1285,36 @@ extension StatusBarController {
 extension StatusBarController {
     /// Click, hotkey, hover, and the reveal gestures. Dropdown keeps the bar collapsed.
     fileprivate func revealHiddenIcons() {
-        menuBarEngine.userChangedBar()
         if Preferences.usesDropdown && isCollapsed {
             if !dropdown.isVisible { dropdown.show(includeAlwaysHidden: false) }
             return
         }
+        menuBarEngine.userChangedBar()
         dropdownReveal.userChangedBar()
         expandMenubar()
     }
 
     fileprivate func dropdownIcons(includeAlwaysHidden: Bool) -> [DropdownIcon] {
-        let chosen = HiddenIconChoices.hiddenBundles()
+        // Everything hidden, not only the apps toggled in this version's list:
+        // pinned sections, the last read, the Hide switch, and icons off screen.
+        let bundles = HiddenIconChoices.effectivelyHiddenBundles()
+        _ = includeAlwaysHidden
         #if HIDDENBAR_NATIVE_VISIBILITY
-        if MenuBarEngineFactory.usesNativeEngine() {
-            let allowed: Set<MenuBarSection> = includeAlwaysHidden ? [.hidden, .alwaysHidden] : [.hidden]
-            let fromCatalog = MenuBarItemCatalog.shared.entries.compactMap { entry -> DropdownIcon? in
-                guard allowed.contains(entry.section) else { return nil }
-                return DropdownIcon(bundleIdentifier: entry.bundleIdentifier, name: entry.name)
-            }
-            guard !chosen.isEmpty else { return fromCatalog }
-            var byBundle = Dictionary(fromCatalog.map { ($0.bundleIdentifier, $0) }, uniquingKeysWith: { first, _ in first })
-            for bundle in chosen where byBundle[bundle] == nil {
-                byBundle[bundle] = DropdownIcon(bundleIdentifier: bundle, name: HiddenIconChoices.name(for: bundle) ?? bundle)
-            }
-            return chosen.sorted().compactMap { byBundle[$0] }
+        var names: [String: String] = [:]
+        for entry in MenuBarItemCatalog.shared.entries {
+            names[entry.bundleIdentifier] = entry.name
         }
+        #else
+        var names: [String: String] = [:]
         #endif
-        if !chosen.isEmpty {
-            return chosen.sorted().map {
-                DropdownIcon(bundleIdentifier: $0, name: HiddenIconChoices.name(for: $0) ?? $0)
-            }
+        for icon in MenuBarGlyphCapture.offscreenStatusIcons() where names[icon.bundleIdentifier] == nil {
+            names[icon.bundleIdentifier] = icon.name
         }
-        return MenuBarGlyphCapture.offscreenStatusIcons()
+        let icons = bundles.sorted().map { bundle in
+            DropdownIcon(bundleIdentifier: bundle, name: names[bundle] ?? HiddenIconChoices.name(for: bundle) ?? bundle)
+        }
+        NSLog("Dropdown: \(icons.count) hidden icons: \(icons.map(\.name).joined(separator: ", "))")
+        return icons
     }
 
     fileprivate func makeDropdownReveal() -> PaletteRevealSession {

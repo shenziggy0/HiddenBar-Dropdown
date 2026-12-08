@@ -574,7 +574,7 @@ final class NativeVisibilityEngine: MenuBarEngine {
                 let tableBefore = table
                 layout.sections = PinnedSectionResolver.resolve(read: layout.sections,
                                                                 launchedSinceRead: self.launchedSinceRead,
-                                                                ignoringDrags: self.ignoredDrags(),
+                                                                ignoringDrags: self.dragsToIgnore(),
                                                                 observed: &observed, table: &table)
                 self.sectionMemory.sections = observed
                 self.pinnedSections.sections = table
@@ -863,11 +863,28 @@ final class NativeVisibilityEngine: MenuBarEngine {
         // An expand, a collapse or a section edit since replaced the restriction;
         // what it set stands.
         guard assertion != nil, generation == assertionGeneration, assertionBundles.contains(allowed.bundle) else { return }
-        // What is wanted now, which also follows a presentation that started
-        // while the app was allowed; the list held before is the fallback.
-        let wanted = hold(whenBar: state, layout: layout)
-            ?? NativeHold(systemItems: assertionSystemItems, bundles: allowed.before)
-        activate(wanted) { _ in }
+        // Restore the list from before the click. Recomputing from the layout
+        // would keep the app: its brief appearance can be read as a move to the
+        // visible side, and that must not change the user's hidden choice.
+        var bundles = allowed.before
+        let pinned = pinnedSections.sections[allowed.bundle]
+        let stillHidden = pinned == .hidden || pinned == .alwaysHidden
+            || HiddenIconChoices.hiddenBundles().contains(allowed.bundle)
+            || layout?.sections[allowed.bundle] == .hidden
+            || layout?.sections[allowed.bundle] == .alwaysHidden
+        if stillHidden {
+            bundles.removeAll { $0 == allowed.bundle }
+        }
+        NSLog("NativeVisibility: dropdown put \(allowed.bundle) back (hidden \(stillHidden))")
+        activate(NativeHold(systemItems: assertionSystemItems, bundles: bundles)) { _ in }
+    }
+
+    /// A dropdown click shows one app for a moment. That appearance is not a
+    /// drag, so it must not rewrite the section the user saved.
+    private func dragsToIgnore() -> Set<String> {
+        var set = ignoredDrags()
+        if let bundle = temporaryAllow?.bundle { set.insert(bundle) }
+        return set
     }
 
     private func isSensitiveWhilePresenting(_ bundle: String) -> Bool {
@@ -1129,7 +1146,7 @@ final class NativeVisibilityEngine: MenuBarEngine {
             let before = table
             _ = PinnedSectionResolver.resolve(read: positions,
                                               launchedSinceRead: self.launchedSinceRead,
-                                              ignoringDrags: self.ignoredDrags(),
+                                              ignoringDrags: self.dragsToIgnore(),
                                               observed: &observed, table: &table)
             self.sectionMemory.sections = observed
             self.launchedSinceRead.subtract(positions.keys)
@@ -1241,7 +1258,7 @@ final class NativeVisibilityEngine: MenuBarEngine {
             var table = pinnedSections.sections
             let before = table
             section = PinnedSectionResolver.resolve(read: read, launchedSinceRead: launchedSinceRead,
-                                                    ignoringDrags: ignoredDrags(),
+                                                    ignoringDrags: dragsToIgnore(),
                                                     observed: &observed, table: &table)[bundle] ?? section
             sectionMemory.sections = observed
             pinnedSections.sections = table
