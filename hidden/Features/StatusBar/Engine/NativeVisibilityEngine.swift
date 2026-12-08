@@ -860,21 +860,20 @@ final class NativeVisibilityEngine: MenuBarEngine {
     func endTemporaryAllow() {
         guard let allowed = temporaryAllow else { return }
         temporaryAllow = nil
-        // An expand, a collapse or a section edit since replaced the restriction;
-        // what it set stands.
-        guard assertion != nil, generation == assertionGeneration, assertionBundles.contains(allowed.bundle) else { return }
-        // Restore the list from before the click. Recomputing from the layout
-        // would keep the app: its brief appearance can be read as a move to the
-        // visible side, and that must not change the user's hidden choice.
-        var bundles = allowed.before
+        guard assertion != nil else { return }
+        // Drop the clicked app from whatever list is held now. Do not require the
+        // generation to match: another read may have swapped the assertion while
+        // the menu was up, and bailing out is what left the icon on the bar.
         let pinned = pinnedSections.sections[allowed.bundle]
         let stillHidden = pinned == .hidden || pinned == .alwaysHidden
             || HiddenIconChoices.hiddenBundles().contains(allowed.bundle)
             || layout?.sections[allowed.bundle] == .hidden
             || layout?.sections[allowed.bundle] == .alwaysHidden
+        var bundles = assertionBundles
         if stillHidden {
             bundles.removeAll { $0 == allowed.bundle }
         }
+        AppLog.publicLine("NativeVisibility: dropdown put the clicked app back")
         NSLog("NativeVisibility: dropdown put \(allowed.bundle) back (hidden \(stillHidden))")
         activate(NativeHold(systemItems: assertionSystemItems, bundles: bundles)) { _ in }
     }

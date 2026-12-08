@@ -1375,6 +1375,11 @@ extension StatusBarController {
             open: { [weak self] bundle, done in
                 guard let self else { return done(.unavailable) }
                 self.dropdownReveal.open(bundle: bundle, completion: done)
+                // If the reveal session never finishes (a menu window it cannot
+                // see, or a press that blocks), put the icon back anyway.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 3.5) { [weak self] in
+                    self?.menuBarEngine.endTemporaryAllow()
+                }
             },
             accessibilityGranted: { AXIsProcessTrusted() },
             openAccessibilitySettings: { AccessibilityPermission.openSystemSettings() },
