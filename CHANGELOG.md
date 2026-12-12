@@ -7,6 +7,7 @@
 
 ### Fixed
 - dropdown: scroll long icon rows within the active display and ignore expired clicks or restore timers when another icon is opened.
+- dropdown: remove icons from the dropdown and the Menu bar icons list when their apps quit, and restore them with their saved Hide settings when the apps restart.
 - status-bar: keep auto-collapse pointer deferral, hover-to-expand, and reveal gestures (scroll, empty-click, shake) working when "Automatically hide and show the menu bar" is on by sharing the auto-hide-safe menu bar height floor across all band checks.
 - autostart: adopt an existing macOS Login Items registration at launch instead of unregistering it when the in-app preference is still off ([#613](https://github.com/consolelabs/hidden/issues/613)).
 - native: on macOS 27 (direct build), an app that starts while icons are hidden now shows up in Settings › Icons and follows its section without relaunching Hidden Bar. Before, it was only found at the next collapse from a fully shown bar, which Pinned sections with an always-hidden app never reach. Hidden Bar now reads that app's own icon one, three and ten seconds after it starts, and an open Icons list updates at once. XPC services and app extensions, which cannot own an icon, no longer trigger a hide-list swap when they start ([#618](https://github.com/dwarvesf/hidden/issues/618)).
@@ -14,6 +15,12 @@
 - "Show Notch Items" (notch Macs, macOS 26 and earlier, direct build): the list opens at once. Hidden Bar asked every running app for its icons one after another and froze until the apps that never answer had each timed out, about 15 seconds on a busy session. It now asks them all at the same time.
 - status-bar: the menu of the separator and of a right-click on the arrow opens in full under the menu bar. With "Automatically hide and show the menu bar" on, it used to open at the top edge of the screen with a scroll caret and its first items cut off ([#619](https://github.com/consolelabs/hidden/issues/619)).
 - notch: "Show Notch Items" lists the icons macOS left out for the notch, and only those. With the bar collapsed it used to mark every icon Hidden Bar had hidden itself as "Hidden Behind Notch", and choosing one opened its menu off screen; it now expands the bar first and lists as soon as the icons stop moving, within one second. An icon macOS did not draw just right of the notch used to be listed as visible; Hidden Bar now asks the window server what is drawn. The rows are plain: the warning mark, the bold text and the faded icon made rows that work look like errors. Icons that are visible are no longer listed.
+
+## [1.0.3-dropdown] (2026-12-12)
+
+### 修复
+- dropdown: 应用退出后，下拉条和设置中的「菜单栏图标」列表会自动移除它的图标。重新启动应用时，图标按原来的隐藏设置恢复。
+- dropdown: 修复已保存的带名称图标在应用重新启动后可能重复显示的问题。
 
 ## [1.0.2-dropdown] (2026-12-12)
 

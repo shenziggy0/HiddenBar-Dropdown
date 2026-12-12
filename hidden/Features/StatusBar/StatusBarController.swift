@@ -1391,7 +1391,8 @@ extension StatusBarController {
             screenRecordingGranted: { ScreenRecordingPermission.isGranted },
             requestScreenRecording: { ScreenRecordingPermission.request() },
             image: { MenuBarGlyphCapture.image(for: $0) },
-            refreshImages: { done in MenuBarGlyphCapture.refresh(completion: done) }))
+            refreshImages: { done in MenuBarGlyphCapture.refresh(completion: done) },
+            observeApps: { MenuBarAppChanges(refresh: $0) }))
     }
 }
 

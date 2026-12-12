@@ -19,6 +19,8 @@ struct DropdownHost {
     var requestScreenRecording: () -> Void
     var image: (_ bundle: String) -> NSImage
     var refreshImages: (_ done: @escaping () -> Void) -> Void
+    /// Retain the returned observation for the lifetime of the open strip.
+    var observeApps: (_ refresh: @escaping () -> Void) -> AnyObject
 }
 
 /// Borderless panel under the arrow. Escape, a click outside, and a second
@@ -57,6 +59,8 @@ final class DropdownController: NSObject {
     private let host: DropdownHost
     private var panel: DropdownPanel?
     private var monitors: [Any] = []
+    private var appChanges: AnyObject?
+    private var displayedIcons: [DropdownIcon] = []
     private var includeAlwaysHidden = false
     private var opening = DropdownOpening()
     private var statusText: String?
@@ -77,6 +81,9 @@ final class DropdownController: NSObject {
         statusText = nil
         generation += 1
         let generation = self.generation
+        appChanges = host.observeApps { [weak self] in
+            self?.present(refreshOnly: true)
+        }
         present()
         host.refreshImages { [weak self] in
             guard let self, generation == self.generation, self.isVisible else { return }
@@ -86,6 +93,8 @@ final class DropdownController: NSObject {
 
     func close() {
         generation += 1
+        appChanges = nil
+        displayedIcons = []
         removeMonitors()
         let closing = panel
         panel = nil
@@ -104,11 +113,14 @@ final class DropdownController: NSObject {
 
     // MARK: Building
 
-    private func present() {
+    private func present(refreshOnly: Bool = false) {
+        let icons = host.icons(includeAlwaysHidden)
+        if refreshOnly && icons == displayedIcons { return }
+        displayedIcons = icons
         let screens = NSScreen.screens.map { PaletteScreen(frame: $0.frame, visibleFrame: $0.visibleFrame) }
         let arrow = host.arrowFrame()
         let screen = DropdownPlacement.screen(arrow: arrow, pointer: NSEvent.mouseLocation, screens: screens)
-        let content = buildContent(maximumWidth: screen.map(DropdownPlacement.maximumWidth) ?? 800)
+        let content = buildContent(icons: icons, maximumWidth: screen.map(DropdownPlacement.maximumWidth) ?? 800)
         let panel: DropdownPanel
         if let existing = self.panel {
             existing.contentView = content
@@ -130,10 +142,10 @@ final class DropdownController: NSObject {
         } else {
             panel.setContentSize(fitted)
         }
-        panel.makeKeyAndOrderFront(nil)
+        if !refreshOnly { panel.makeKeyAndOrderFront(nil) }
     }
 
-    private func buildContent(maximumWidth: CGFloat) -> NSView {
+    private func buildContent(icons: [DropdownIcon], maximumWidth: CGFloat) -> NSView {
         let effect = NSVisualEffectView()
         effect.material = .popover
         effect.blendingMode = .behindWindow
@@ -170,7 +182,6 @@ final class DropdownController: NSObject {
             stack.addArrangedSubview(caption(statusText))
         }
 
-        let icons = host.icons(includeAlwaysHidden)
         if icons.isEmpty {
             stack.addArrangedSubview(caption("No hidden icons".localized))
             stack.addArrangedSubview(caption("Drag the arrow so the icons you want to hide sit on its hidden side.".localized))
