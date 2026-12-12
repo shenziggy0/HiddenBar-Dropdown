@@ -120,7 +120,7 @@ enum MenuBarGlyphCapture {
                   let number = info[kCGWindowNumber as String] as? UInt32,
                   let bounds = rect(info[kCGWindowBounds as String]),
                   bounds.width >= 8, bounds.width <= 420, bounds.height >= 8, bounds.height <= 90,
-                  let app = NSRunningApplication(processIdentifier: pid),
+                  let app = NSRunningApplication(processIdentifier: pid), !app.isTerminated,
                   let bundle = app.bundleIdentifier, !bundle.isEmpty else { continue }
             let title = (info[kCGWindowName as String] as? String)?
                 .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""

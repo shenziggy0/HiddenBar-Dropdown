@@ -2,6 +2,30 @@ import XCTest
 import AppKit
 @testable import Hidden_Bar
 
+final class HiddenIconChoicesTests: XCTestCase {
+    func testQuitAndRelaunchFilterBothListsWithoutForgettingHiddenItems() {
+        let store = AppDefaults.store
+        let prior = store.object(forKey: HiddenIconChoices.defaultsKey)
+        defer { store.set(prior, forKey: HiddenIconChoices.defaultsKey) }
+
+        let app = "test.hiddenbar.agent"
+        let other = "test.hiddenbar.other"
+        HiddenIconChoices.set(hidden: true, bundle: app, title: "Sync", name: "Agent")
+        HiddenIconChoices.set(hidden: true, bundle: other, title: "", name: "Other")
+        let saved = HiddenIconChoices.records()
+
+        for running: Set<String> in [[app, other], [other], [], [app]] {
+            XCTAssertEqual(HiddenIconChoices.effectivelyHiddenBundles(running: running), running)
+            let rows = HiddenIconChoices.rows(running: running)
+            XCTAssertEqual(Set(rows.map(\.bundleIdentifier)), running)
+            XCTAssertEqual(rows.count, running.count)
+            XCTAssertEqual(rows.contains { $0.bundleIdentifier == app && $0.title == "Sync" && $0.hidden },
+                           running.contains(app))
+            XCTAssertEqual(HiddenIconChoices.records(), saved)
+        }
+    }
+}
+
 /// Contract: the hover-to-expand setting has a Preferences checkbox bound to
 /// `Preferences.hoverToExpand`, and the always-hidden tutorial text matches the
 /// hiding engine the build runs (separator "|" versus the arrow as the boundary

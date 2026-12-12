@@ -38,10 +38,15 @@ enum HiddenIconChoices {
         Set(records().values.filter(\.hidden).map(\.bundleIdentifier))
     }
 
-    /// Every app that is hidden right now, whichever way it got there: the Hide
-    /// switch, the pinned section, the last menu-bar read, or an icon sitting
-    /// off the menu bar.
-    static func effectivelyHiddenBundles() -> Set<String> {
+    static func runningBundles() -> Set<String> {
+        Set(NSWorkspace.shared.runningApplications.compactMap { app in
+            app.isTerminated ? nil : app.bundleIdentifier
+        })
+    }
+
+    /// Saved choices and the last menu-bar read outlive the owning process.
+    /// A running hidden app can have no window at all on macOS 27.
+    static func effectivelyHiddenBundles(running: Set<String> = runningBundles()) -> Set<String> {
         var set = hiddenBundles()
         for (bundle, section) in UserDefaultsPinnedSections().sections where section != .visible {
             set.insert(bundle)
@@ -55,7 +60,7 @@ enum HiddenIconChoices {
             set.insert(icon.bundleIdentifier)
         }
         set.remove(Bundle.main.bundleIdentifier ?? "")
-        return set
+        return set.intersection(running)
     }
 
     /// Puts the Hide switches that are on back into the pinned hidden section.
@@ -100,21 +105,25 @@ enum HiddenIconChoices {
 
     /// Rows for the preferences list: icons in the menu bar right now, plus
     /// icons the user hid (their windows leave the list once macOS hides them).
-    static func rows() -> [Row] {
+    static func rows(running: Set<String> = runningBundles()) -> [Row] {
         let saved = records()
+        let hidden = effectivelyHiddenBundles(running: running)
         var byKey: [String: Row] = [:]
-        for row in liveRows(saved: saved) { byKey[row.key] = row }
+        for row in liveRows(saved: saved) where running.contains(row.bundleIdentifier) {
+            byKey[row.key] = row
+        }
+        for (key, record) in saved where record.hidden && hidden.contains(record.bundleIdentifier) && byKey[key] == nil {
+            byKey[key] = Row(key: key, bundleIdentifier: record.bundleIdentifier, title: record.title,
+                             name: record.name, hidden: true)
+        }
+        // Only synthesize a bundle row if no live or saved item represents it.
         let covered = Set(byKey.values.map(\.bundleIdentifier))
-        for bundle in effectivelyHiddenBundles() where !covered.contains(bundle) {
+        for bundle in hidden where !covered.contains(bundle) {
             let itemKey = key(bundle: bundle, title: "")
-            let record = saved[itemKey] ?? saved[bundle]
+            let record = saved[itemKey]
             byKey[itemKey] = Row(key: itemKey, bundleIdentifier: bundle, title: record?.title ?? "",
                                  name: record?.name ?? name(for: bundle) ?? bundle,
                                  hidden: rowIsHidden(bundle: bundle, title: "", saved: saved))
-        }
-        for (key, record) in saved where record.hidden && byKey[key] == nil {
-            byKey[key] = Row(key: key, bundleIdentifier: record.bundleIdentifier, title: record.title,
-                             name: record.name, hidden: true)
         }
         return byKey.values.sorted {
             $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending
@@ -178,9 +187,65 @@ enum HiddenIconEnforcer {
     }
 }
 
+/// Observe runningApplications because launch/quit notifications skip menu-bar
+/// agents without a Dock icon. Keep this observer only while a list is open.
+final class MenuBarAppChanges {
+    private var observation: NSKeyValueObservation?
+    private var catalogObserver: NSObjectProtocol?
+    private var pending = false
+    private var launchRefresh: DispatchWorkItem?
+    private let refresh: () -> Void
+
+    init(refresh: @escaping () -> Void) {
+        self.refresh = refresh
+        observation = NSWorkspace.shared.observe(\.runningApplications, options: [.old, .new]) { [weak self] _, change in
+            // Ignore churn from extensions and XPC services that own no icons.
+            let apps = (change.oldValue ?? []) + (change.newValue ?? [])
+            guard apps.isEmpty || apps.contains(where: {
+                $0.bundleURL == nil || AccessibilityMenuBarInventory.mayOwnStatusItems(
+                    bundleURL: $0.bundleURL, bundleIdentifier: $0.bundleIdentifier)
+            }) else { return }
+            let launched = change.kind != .removal
+            DispatchQueue.main.async { [weak self] in
+                self?.scheduleRefresh()
+                if launched { self?.scheduleLaunchRefresh() }
+            }
+        }
+        #if HIDDENBAR_NATIVE_VISIBILITY
+        catalogObserver = NotificationCenter.default.addObserver(
+            forName: .menuBarCatalogChanged, object: nil, queue: .main
+        ) { [weak self] _ in self?.scheduleRefresh() }
+        #endif
+    }
+
+    deinit {
+        if let catalogObserver { NotificationCenter.default.removeObserver(catalogObserver) }
+        launchRefresh?.cancel()
+    }
+
+    private func scheduleRefresh() {
+        guard !pending else { return }
+        pending = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
+            self?.pending = false
+            self?.refresh()
+        }
+    }
+
+    // A new process can register its status window after the workspace update.
+    private func scheduleLaunchRefresh() {
+        launchRefresh?.cancel()
+        let work = DispatchWorkItem { [weak self] in self?.refresh() }
+        launchRefresh = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1, execute: work)
+    }
+}
+
 /// The preferences list: running menu-bar icons, each with a Hide switch.
 final class HiddenIconsPickerView: NSView {
     private let stack = NSStackView()
+    private var appChanges: MenuBarAppChanges?
+    private var displayedRows: [HiddenIconChoices.Row]?
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -201,7 +266,30 @@ final class HiddenIconsPickerView: NSView {
 
     required init?(coder: NSCoder) { fatalError() }
 
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        let name = NSWindow.didChangeOcclusionStateNotification
+        NotificationCenter.default.removeObserver(self, name: name, object: nil)
+        appChanges = nil
+        guard let window else { return }
+        NotificationCenter.default.addObserver(self, selector: #selector(updateObservation), name: name, object: window)
+        updateObservation()
+    }
+
+    @objc private func updateObservation() {
+        guard window?.occlusionState.contains(.visible) == true else {
+            appChanges = nil
+            return
+        }
+        guard appChanges == nil else { return }
+        appChanges = MenuBarAppChanges { [weak self] in self?.reload() }
+        reload()
+    }
+
     func reload() {
+        let rows = HiddenIconChoices.rows()
+        guard displayedRows != rows else { return }
+        displayedRows = rows
         stack.arrangedSubviews.forEach {
             stack.removeArrangedSubview($0)
             $0.removeFromSuperview()
@@ -222,7 +310,6 @@ final class HiddenIconsPickerView: NSView {
             stack.addArrangedSubview(limit)
         }
 
-        let rows = HiddenIconChoices.rows()
         if rows.isEmpty {
             let empty = NSTextField(wrappingLabelWithString: "No menu bar icons found yet.".localized)
             empty.textColor = .secondaryLabelColor
@@ -271,6 +358,7 @@ final class HiddenIconsPickerView: NSView {
         let rows = HiddenIconChoices.rows()
         guard let row = rows.first(where: { $0.key == key }) else { return }
         let hidden = sender.state == .on
+        displayedRows = nil
         HiddenIconChoices.set(hidden: hidden, bundle: row.bundleIdentifier, title: row.title, name: row.name)
         // macOS 27 hides every icon of one app together, so the app is hidden
         // when any of its items is.
