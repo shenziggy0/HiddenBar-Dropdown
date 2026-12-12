@@ -15,6 +15,16 @@
 - status-bar: the menu of the separator and of a right-click on the arrow opens in full under the menu bar. With "Automatically hide and show the menu bar" on, it used to open at the top edge of the screen with a scroll caret and its first items cut off ([#619](https://github.com/consolelabs/hidden/issues/619)).
 - notch: "Show Notch Items" lists the icons macOS left out for the notch, and only those. With the bar collapsed it used to mark every icon Hidden Bar had hidden itself as "Hidden Behind Notch", and choosing one opened its menu off screen; it now expands the bar first and lists as soon as the icons stop moving, within one second. An icon macOS did not draw just right of the notch used to be listed as visible; Hidden Bar now asks the window server what is drawn. The rows are plain: the warning mark, the bold text and the faded icon made rows that work look like errors. Icons that are visible are no longer listed.
 
+## [1.0.2-dropdown] (2026-12-12)
+
+### 修复
+- dropdown: 根据箭头所在显示器的可用宽度排列图标。图标多时可横向滚动，最右侧的图标也能点击。
+- dropdown: 连续打开图标时，较早的点击回调和定时器不会再提前关闭当前菜单或收起新图标。
+- test: 修复 Direct 测试宿主使用旧应用名和模块名的问题。
+
+### 许可
+- license: 上游代码和原有 MIT 许可不变。本次新增且可单独授权的原创部分自 v1.0.2-dropdown 起适用非商业使用许可，范围见 LICENSE-DROPDOWN。
+
 ## v1.13.4 (2026-11-23)
 
 ### Added
