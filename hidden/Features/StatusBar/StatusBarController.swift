@@ -317,6 +317,8 @@ class StatusBarController: MenuBarItemProvider {
     // macOS 27: Preferences shows the missing permission, and a grant hides at
     // once instead of after the next click or a relaunch.
     private func watchAccessibilityPermission() {
+        // Only the active native engine needs the grant and its retry callback.
+        guard menuBarEngine is NativeVisibilityEngine else { return }
         let permission = AccessibilityPermission.shared
         permission.onChange = {
             NotificationCenter.default.post(name: .accessibilityPermissionChanged, object: nil)
@@ -469,7 +471,8 @@ class StatusBarController: MenuBarItemProvider {
         }
         // Without Accessibility the collapse below hides nothing; show the
         // Preferences, which explain what is missing, instead of a dead click.
-        if AccessibilityPermission.shared.arrowClickOpensPreferences(isCollapsed: isCollapsed) {
+        if menuBarEngine is NativeVisibilityEngine,
+           AccessibilityPermission.shared.arrowClickOpensPreferences(isCollapsed: isCollapsed) {
             Util.showPrefWindow()
         } else if Preferences.usesDropdown && !fullBarOnce {
             if isCollapsed {

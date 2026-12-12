@@ -89,6 +89,10 @@ Output:
 Verdict: PASS
 ```
 
+## Direct host on macOS 27
+
+[Full CI run before the engine check](https://github.com/shenziggy0/HiddenBar-Dropdown/actions/runs/48956721560) ran 929 Direct tests, with 9 failures in AutoCollapseRetryTests. Manual clicks went to the system permission explanation even when the active engine did not require Accessibility. Only the native engine should observe that permission and redirect a click. The follow-up keeps all nine assertions and the native permission policy intact.
+
 ## Not proven
 
 These checks do not drive the user's live menu bar, display another app's menu, or exercise macOS permission dialogs. The committed-diff checks in scripts/check.sh do not cover local uncommitted edits.
