@@ -70,6 +70,16 @@ check: all clear
 Verdict: PASS
 ```
 
+## macOS verification
+
+[GitHub Actions on Xcode 27](https://github.com/shenziggy0/HiddenBar-Dropdown/actions/runs/48962511901) passed both schemes on `abf7a37`, including the hosted `HiddenIconChoicesTests` in the Direct build.
+
+The [AppKit proof job](https://github.com/shenziggy0/HiddenBar-Dropdown/actions/runs/48963031451/job/150596407313) ran the dropdown regression and captured the production icon row using system symbols and fixture owners. From top to bottom the cloud app is running, quits and restarts. A separate log retrieval job failed in that run.
+
+| Light | Dark |
+| --- | --- |
+| ![Light dropdown rows](dropdown-running-apps/light.png) | ![Dark dropdown rows](dropdown-running-apps/dark.png) |
+
 ## Not proven
 
-Linux lacks Xcode and AppKit. Run `bash scripts/test.sh` on macOS to run the hosted `HiddenIconChoicesTests`. With the dropdown open, quit and relaunch a hidden menu-bar agent. Check that it disappears and returns once. Repeat with Settings > General open and confirm that Hide stays on.
+Live third-party app interaction remains untested. With the dropdown open, quit and relaunch a hidden menu-bar agent. Check that it disappears and returns once. Repeat with Settings > General open and confirm that Hide stays on.
