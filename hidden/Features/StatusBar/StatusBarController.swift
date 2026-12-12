@@ -317,6 +317,8 @@ class StatusBarController: MenuBarItemProvider {
     // macOS 27: Preferences shows the missing permission, and a grant hides at
     // once instead of after the next click or a relaunch.
     private func watchAccessibilityPermission() {
+        // Only the active native engine needs the grant and its retry callback.
+        guard menuBarEngine is NativeVisibilityEngine else { return }
         let permission = AccessibilityPermission.shared
         permission.onChange = {
             NotificationCenter.default.post(name: .accessibilityPermissionChanged, object: nil)
@@ -469,7 +471,8 @@ class StatusBarController: MenuBarItemProvider {
         }
         // Without Accessibility the collapse below hides nothing; show the
         // Preferences, which explain what is missing, instead of a dead click.
-        if AccessibilityPermission.shared.arrowClickOpensPreferences(isCollapsed: isCollapsed) {
+        if menuBarEngine is NativeVisibilityEngine,
+           AccessibilityPermission.shared.arrowClickOpensPreferences(isCollapsed: isCollapsed) {
             Util.showPrefWindow()
         } else if Preferences.usesDropdown && !fullBarOnce {
             if isCollapsed {
@@ -915,7 +918,10 @@ extension StatusBarController {
         let host = PaletteHost(
             environment: { [weak self] in self?.paletteEnvironment() ?? PaletteEnvironment(accessibilityTrusted: false, engineAvailable: false) },
             arrowFrame: { [weak self] in self?.btnExpandCollapse.button?.window?.frame },
-            open: { bundle, done in session.open(bundle: bundle, completion: done) },
+            open: { [weak self] bundle, done in
+                self?.dropdownReveal.supersede()
+                session.open(bundle: bundle, completion: done)
+            },
             move: { section, bundle in PinnedSectionEdits.set(section, for: bundle, in: UserDefaultsPinnedSections()) },
             openAccessibilitySettings: { AccessibilityPermission.openSystemSettings() },
             openMenuBarApps: {
@@ -1334,6 +1340,7 @@ extension StatusBarController {
     fileprivate func makeDropdownReveal() -> PaletteRevealSession {
         var timing = PaletteRevealSession.Timing()
         timing.liftSettle = 0.12
+        timing.sessionCap = 3.5
         // Menus that never take focus are put back quickly. A real new menu
         // window is followed until it closes.
         timing.panelGrace = 1.2
@@ -1374,12 +1381,10 @@ extension StatusBarController {
             arrowFrame: { [weak self] in self?.btnExpandCollapse.button?.window?.frame },
             open: { [weak self] bundle, done in
                 guard let self else { return done(.unavailable) }
+                #if HIDDENBAR_NATIVE_VISIBILITY
+                self.paletteSession?.supersede()
+                #endif
                 self.dropdownReveal.open(bundle: bundle, completion: done)
-                // If the reveal session never finishes (a menu window it cannot
-                // see, or a press that blocks), put the icon back anyway.
-                DispatchQueue.main.asyncAfter(deadline: .now() + 3.5) { [weak self] in
-                    self?.menuBarEngine.endTemporaryAllow()
-                }
             },
             accessibilityGranted: { AXIsProcessTrusted() },
             openAccessibilitySettings: { AccessibilityPermission.openSystemSettings() },

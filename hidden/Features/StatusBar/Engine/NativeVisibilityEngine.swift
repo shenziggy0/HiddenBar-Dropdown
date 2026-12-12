@@ -183,6 +183,7 @@ final class NativeVisibilityEngine: MenuBarEngine {
     // positions as in v1.11.2.
     private let pinnedSections: MenuBarSectionMemory
     private let ignoredDrags: () -> Set<String>
+    private let dropdownHiddenBundles: () -> Set<String>
     private let pinsSections: () -> Bool
     // Reports a ⌘-drag in the menu bar, read at once (`menuBarRearranged`).
     private let rearrange: MenuBarRearrangeWatching
@@ -224,10 +225,12 @@ final class NativeVisibilityEngine: MenuBarEngine {
          pinnedSections: MenuBarSectionMemory = InMemorySectionMemory(),
          pinsSections: @escaping () -> Bool = { false },
          ignoredDrags: @escaping () -> Set<String> = { [] },
+         dropdownHiddenBundles: @escaping () -> Set<String> = { [] },
          agentLaunches: NotificationCenter? = nil,
          rearrange: MenuBarRearrangeWatching = NoRearrangeWatching()) {
         self.items = items
         self.ignoredDrags = ignoredDrags
+        self.dropdownHiddenBundles = dropdownHiddenBundles
         self.rearrange = rearrange
         self.agentLaunches = agentLaunches
         self.pinnedSections = pinnedSections
@@ -866,7 +869,7 @@ final class NativeVisibilityEngine: MenuBarEngine {
         // the menu was up, and bailing out is what left the icon on the bar.
         let pinned = pinnedSections.sections[allowed.bundle]
         let stillHidden = pinned == .hidden || pinned == .alwaysHidden
-            || HiddenIconChoices.hiddenBundles().contains(allowed.bundle)
+            || dropdownHiddenBundles().contains(allowed.bundle)
             || layout?.sections[allowed.bundle] == .hidden
             || layout?.sections[allowed.bundle] == .alwaysHidden
         var bundles = assertionBundles

@@ -32,15 +32,21 @@ enum DropdownPlacement {
     static let edgeMargin: CGFloat = 8
     static let gapBelowMenuBar: CGFloat = 4
 
-    static func frame(size: CGSize, arrow: CGRect?, pointer: CGPoint, screens: [PaletteScreen]) -> CGRect? {
-        let screen: PaletteScreen?
+    static func screen(arrow: CGRect?, pointer: CGPoint, screens: [PaletteScreen]) -> PaletteScreen? {
         if let arrow, let match = screens.first(where: { $0.frame.intersects(arrow) }) {
-            screen = match
-        } else {
-            screen = PalettePlacement.screen(for: pointer, in: screens)
+            return match
         }
-        guard let screen else { return nil }
+        return PalettePlacement.screen(for: pointer, in: screens)
+    }
+
+    static func maximumWidth(on screen: PaletteScreen) -> CGFloat {
+        max(1, floor(screen.visibleFrame.width - 2 * edgeMargin))
+    }
+
+    static func frame(size: CGSize, arrow: CGRect?, screen: PaletteScreen) -> CGRect {
         let area = screen.visibleFrame
+        let size = CGSize(width: min(size.width, maximumWidth(on: screen)),
+                          height: min(size.height, max(1, area.height - gapBelowMenuBar - edgeMargin)))
         let minX = area.minX + edgeMargin
         let maxX = max(area.maxX - edgeMargin - size.width, minX)
         var x = maxX
@@ -49,5 +55,27 @@ enum DropdownPlacement {
         }
         let y = area.maxY - gapBelowMenuBar - size.height
         return CGRect(x: x, y: max(y, area.minY + edgeMargin), width: size.width, height: size.height)
+    }
+}
+
+/// A separate token for each click, even when the same app is clicked again.
+struct DropdownOpening {
+    private var serial = 0
+    private(set) var pending = false
+
+    mutating func begin() -> Int {
+        serial += 1
+        pending = true
+        return serial
+    }
+
+    mutating func finish(_ ticket: Int) -> Bool {
+        guard pending, ticket == serial else { return false }
+        pending = false
+        return true
+    }
+
+    mutating func cancel() {
+        pending = false
     }
 }

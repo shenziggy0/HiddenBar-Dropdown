@@ -58,7 +58,7 @@ final class DropdownController: NSObject {
     private var panel: DropdownPanel?
     private var monitors: [Any] = []
     private var includeAlwaysHidden = false
-    private var openingBundle: String?
+    private var opening = DropdownOpening()
     private var statusText: String?
     private var generation = 0
 
@@ -73,7 +73,7 @@ final class DropdownController: NSObject {
 
     func show(includeAlwaysHidden: Bool) {
         self.includeAlwaysHidden = includeAlwaysHidden
-        openingBundle = nil
+        opening.cancel()
         statusText = nil
         generation += 1
         let generation = self.generation
@@ -89,7 +89,7 @@ final class DropdownController: NSObject {
         removeMonitors()
         let closing = panel
         panel = nil
-        openingBundle = nil
+        opening.cancel()
         closing?.onEscape = nil
         closing?.orderOut(nil)
     }
@@ -105,7 +105,10 @@ final class DropdownController: NSObject {
     // MARK: Building
 
     private func present() {
-        let content = buildContent()
+        let screens = NSScreen.screens.map { PaletteScreen(frame: $0.frame, visibleFrame: $0.visibleFrame) }
+        let arrow = host.arrowFrame()
+        let screen = DropdownPlacement.screen(arrow: arrow, pointer: NSEvent.mouseLocation, screens: screens)
+        let content = buildContent(maximumWidth: screen.map(DropdownPlacement.maximumWidth) ?? 800)
         let panel: DropdownPanel
         if let existing = self.panel {
             existing.contentView = content
@@ -121,18 +124,16 @@ final class DropdownController: NSObject {
         if size.width < 20 || size.height < 20, let stack = content.subviews.first as? NSStackView {
             size = stack.fittingSize
         }
-        let screens = NSScreen.screens.map { PaletteScreen(frame: $0.frame, visibleFrame: $0.visibleFrame) }
         let fitted = CGSize(width: max(size.width, 160), height: max(size.height, 44))
-        if let frame = DropdownPlacement.frame(size: fitted, arrow: host.arrowFrame(),
-                                               pointer: NSEvent.mouseLocation, screens: screens) {
-            panel.setFrame(frame, display: true)
+        if let screen {
+            panel.setFrame(DropdownPlacement.frame(size: fitted, arrow: arrow, screen: screen), display: true)
         } else {
             panel.setContentSize(fitted)
         }
         panel.makeKeyAndOrderFront(nil)
     }
 
-    private func buildContent() -> NSView {
+    private func buildContent(maximumWidth: CGFloat) -> NSView {
         let effect = NSVisualEffectView()
         effect.material = .popover
         effect.blendingMode = .behindWindow
@@ -147,6 +148,14 @@ final class DropdownController: NSObject {
         stack.spacing = 6
         stack.edgeInsets = NSEdgeInsets(top: 8, left: 8, bottom: 8, right: 8)
         stack.translatesAutoresizingMaskIntoConstraints = false
+        let available = max(1, maximumWidth - stack.edgeInsets.left - stack.edgeInsets.right)
+        func caption(_ text: String) -> NSTextField {
+            let field = NSTextField(wrappingLabelWithString: text)
+            field.preferredMaxLayoutWidth = min(available, 420)
+            field.textColor = .secondaryLabelColor
+            field.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+            return field
+        }
 
         if !host.accessibilityGranted() {
             stack.addArrangedSubview(caption("Hidden Bar Dropdown needs Accessibility to press a hidden icon and open that app's menu.".localized))
@@ -166,7 +175,7 @@ final class DropdownController: NSObject {
             stack.addArrangedSubview(caption("No hidden icons".localized))
             stack.addArrangedSubview(caption("Drag the arrow so the icons you want to hide sit on its hidden side.".localized))
         } else {
-            stack.addArrangedSubview(iconRow(icons))
+            stack.addArrangedSubview(Self.iconRow(icons.map(iconButton), available: available))
         }
 
         effect.addSubview(stack)
@@ -181,47 +190,54 @@ final class DropdownController: NSObject {
         return effect
     }
 
-    private func iconRow(_ icons: [DropdownIcon]) -> NSView {
+    private func iconButton(_ icon: DropdownIcon) -> NSButton {
+        let button = NSButton()
+        button.image = host.image(icon.bundleIdentifier)
+        button.imageScaling = .scaleProportionallyDown
+        button.isBordered = false
+        button.bezelStyle = .shadowlessSquare
+        button.setButtonType(.momentaryChange)
+        button.toolTip = icon.name
+        button.identifier = NSUserInterfaceItemIdentifier(icon.bundleIdentifier)
+        button.target = self
+        button.action = #selector(iconClicked(_:))
+        button.setAccessibilityLabel(icon.name)
+        button.isEnabled = !opening.pending
+        button.translatesAutoresizingMaskIntoConstraints = false
+        return button
+    }
+
+    /// Account for every gap before shrinking. Below 22 pt, keep the buttons
+    /// usable and give the row its own scroll bar, including for mouse users.
+    static func iconRow(_ buttons: [NSButton], available: CGFloat) -> NSView {
         let row = NSStackView()
         row.orientation = .horizontal
         row.alignment = .centerY
         row.spacing = 2
-        let maxWidth = maximumWidth() - 16
-        let side = icons.isEmpty ? 36 : min(36, max(22, floor(maxWidth / CGFloat(icons.count))))
-        for icon in icons {
-            let button = NSButton()
-            button.image = host.image(icon.bundleIdentifier)
-            button.imageScaling = .scaleProportionallyDown
-            button.isBordered = false
-            button.bezelStyle = .shadowlessSquare
-            button.setButtonType(.momentaryChange)
-            button.toolTip = icon.name
-            button.identifier = NSUserInterfaceItemIdentifier(icon.bundleIdentifier)
-            button.target = self
-            button.action = #selector(iconClicked(_:))
-            button.setAccessibilityLabel(icon.name)
-            button.isEnabled = openingBundle == nil
-            button.translatesAutoresizingMaskIntoConstraints = false
+        let count = CGFloat(max(1, buttons.count))
+        let gaps = row.spacing * (count - 1)
+        let side = min(36, max(22, floor((available - gaps) / count)))
+        for button in buttons {
             button.widthAnchor.constraint(equalToConstant: side).isActive = true
             button.heightAnchor.constraint(equalToConstant: side).isActive = true
             row.addArrangedSubview(button)
         }
-        return row
-    }
-
-    private func maximumWidth() -> CGFloat {
-        let screens = NSScreen.screens
-        let arrow = host.arrowFrame()
-        let screen = screens.first { screen in arrow.map { screen.frame.intersects($0) } ?? false } ?? screens.first
-        return max((screen?.visibleFrame.width ?? 800) - 24, 200)
-    }
-
-    private func caption(_ text: String) -> NSTextField {
-        let field = NSTextField(wrappingLabelWithString: text)
-        field.preferredMaxLayoutWidth = min(maximumWidth() - 16, 420)
-        field.textColor = .secondaryLabelColor
-        field.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
-        return field
+        let width = side * count + gaps
+        guard width > available else { return row }
+        let scroll = NSScrollView()
+        scroll.drawsBackground = false
+        scroll.borderType = .noBorder
+        scroll.scrollerStyle = .legacy
+        scroll.hasHorizontalScroller = true
+        scroll.hasVerticalScroller = false
+        scroll.autohidesScrollers = false
+        row.frame = NSRect(x: 0, y: 0, width: width, height: side)
+        scroll.documentView = row
+        let height = side + NSScroller.scrollerWidth(for: .regular, scrollerStyle: .legacy)
+        scroll.translatesAutoresizingMaskIntoConstraints = false
+        scroll.widthAnchor.constraint(equalToConstant: available).isActive = true
+        scroll.heightAnchor.constraint(equalToConstant: height).isActive = true
+        return scroll
     }
 
     private func textButton(_ title: String, action: Selector) -> NSButton {
@@ -234,13 +250,12 @@ final class DropdownController: NSObject {
     // MARK: Actions
 
     @objc private func iconClicked(_ sender: NSButton) {
-        guard openingBundle == nil, let bundle = sender.identifier?.rawValue, !bundle.isEmpty else { return }
-        openingBundle = bundle
+        guard !opening.pending, let bundle = sender.identifier?.rawValue, !bundle.isEmpty else { return }
+        let ticket = opening.begin()
         statusText = nil
         present()
         host.open(bundle) { [weak self] result in
-            guard let self else { return }
-            self.openingBundle = nil
+            guard let self, self.isVisible, self.opening.finish(ticket) else { return }
             switch result {
             case .opened:
                 self.close()
