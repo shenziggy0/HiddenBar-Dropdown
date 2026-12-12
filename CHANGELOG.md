@@ -6,6 +6,7 @@
 - Brazilian Portuguese (pt-BR) translation: every string, the app menu, and the Settings › General › "App language" list, where it shows as "português (Brasil)".
 
 ### Fixed
+- dropdown: scroll long icon rows within the active display and ignore expired clicks or restore timers when another icon is opened.
 - status-bar: keep auto-collapse pointer deferral, hover-to-expand, and reveal gestures (scroll, empty-click, shake) working when "Automatically hide and show the menu bar" is on by sharing the auto-hide-safe menu bar height floor across all band checks.
 - autostart: adopt an existing macOS Login Items registration at launch instead of unregistering it when the in-app preference is still off ([#613](https://github.com/consolelabs/hidden/issues/613)).
 - native: on macOS 27 (direct build), an app that starts while icons are hidden now shows up in Settings › Icons and follows its section without relaunching Hidden Bar. Before, it was only found at the next collapse from a fully shown bar, which Pinned sections with an always-hidden app never reach. Hidden Bar now reads that app's own icon one, three and ten seconds after it starts, and an open Icons list updates at once. XPC services and app extensions, which cannot own an icon, no longer trigger a hide-list swap when they start ([#618](https://github.com/dwarvesf/hidden/issues/618)).

@@ -43,6 +43,7 @@ enum MenuBarEngineFactory {
                                                 pinnedSections: UserDefaultsPinnedSections(),
                                                 pinsSections: { Preferences.pinnedSectionsEnabled },
                                                 ignoredDrags: { UserDefaultsDragLocks().bundles },
+                                                dropdownHiddenBundles: HiddenIconChoices.hiddenBundles,
                                                 agentLaunches: agentLaunches,
                                                 rearrange: CommandDragWatcher())
             let catalog = MenuBarItemCatalog.shared

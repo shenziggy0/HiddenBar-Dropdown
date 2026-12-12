@@ -1437,7 +1437,8 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
 				SWIFT_VERSION = 5.0;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Hidden Bar.app/Contents/MacOS/Hidden Bar";
+				OTHER_SWIFT_FLAGS = "$(inherited) -module-alias Hidden_Bar=Hidden_Bar_Dropdown";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Hidden Bar Dropdown.app/Contents/MacOS/Hidden Bar Dropdown";
 			};
 			name = "Debug-Direct";
 		};
@@ -1598,7 +1599,8 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
 				SWIFT_VERSION = 5.0;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Hidden Bar.app/Contents/MacOS/Hidden Bar";
+				OTHER_SWIFT_FLAGS = "$(inherited) -module-alias Hidden_Bar=Hidden_Bar_Dropdown";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Hidden Bar Dropdown.app/Contents/MacOS/Hidden Bar Dropdown";
 			};
 			name = "Release-Direct";
 		};

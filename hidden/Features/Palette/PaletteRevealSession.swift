@@ -64,6 +64,8 @@ final class PaletteRevealSession {
         var menuCap: TimeInterval = 600
         /// The engine must answer an allow within this.
         var liftCap: TimeInterval = 5
+        /// Optional ceiling for a dropdown reveal, measured from the click.
+        var sessionCap: TimeInterval?
     }
 
     private enum Phase {
@@ -120,9 +122,7 @@ final class PaletteRevealSession {
     /// `completion` runs once: `.opened` as soon as the icon is pressed, or the
     /// reason nothing opened.
     func open(bundle newBundle: String, completion newCompletion: @escaping (PaletteOpenResult) -> Void) {
-        if isActive {
-            end(.unavailable, "superseded")
-        }
+        supersede()
         session += 1
         let id = session
         bundle = newBundle
@@ -132,6 +132,12 @@ final class PaletteRevealSession {
         menuSeen = false
         activeSeen = false
         phase = .lifting
+        if let cap = timing.sessionCap {
+            after(cap) { [weak self] in
+                guard let self, id == self.session, self.isActive else { return }
+                self.end(.unavailable, "sessionCap")
+            }
+        }
         after(timing.liftCap) { [weak self] in
             guard let self = self, id == self.session, self.phase == .lifting else { return }
             self.end(.unavailable, "liftTimeout")
@@ -162,6 +168,11 @@ final class PaletteRevealSession {
                 self.pressIcon(id)
             }
         }
+    }
+
+    /// Both entry points share the engine's single temporary permission.
+    func supersede() {
+        if isActive { end(.unavailable, "superseded") }
     }
 
     /// The user expanded or collapsed the bar: it stays as they left it.
