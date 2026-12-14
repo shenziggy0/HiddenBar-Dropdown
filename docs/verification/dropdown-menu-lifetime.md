@@ -155,3 +155,7 @@ pr-shape: 0 failed
 check: all clear
 Verdict: PASS
 ```
+
+## macOS release validation
+
+The first [macOS 26 build](https://github.com/shenziggy0/HiddenBar-Dropdown/actions/runs/49317092597) passed the universal Release-Direct build, AppKit dropdown regression and package checks. Direct reported 940 passing tests and one failure. The [failure log](https://github.com/shenziggy0/HiddenBar-Dropdown/actions/runs/49318023320) shows that the next-turn notice callback had not fired after the test's fixed 100 ms wait. The test now waits for the callback with a bounded XCTest expectation and keeps both weakly captured objects alive. The assertions still require no immediate presentation, rejection of a second notice and exactly one eventual presentation.

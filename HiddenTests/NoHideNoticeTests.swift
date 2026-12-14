@@ -110,13 +110,20 @@ final class NoHideNoticeTests: XCTestCase {
     // anchored on the next run loop turn, from the arrow's frame then.
     func testPresenterAnchorsOnTheNextTurnNotDuringTheCollapse() {
         var anchored = 0
-        let presenter = ArrowNoticePresenter(perform: { _ in }, showPopover: { _, _ in anchored += 1 }, isOnScreen: { _ in true })
+        let shown = expectation(description: "notice anchored after collapse")
+        let presenter = ArrowNoticePresenter(perform: { _ in }, showPopover: { _, _ in
+            anchored += 1
+            shown.fulfill()
+        }, isOnScreen: { _ in true })
         let button = NSStatusBarButton()
         XCTAssertTrue(presenter.show(.everythingRightOfArrow, from: button))
         XCTAssertEqual(anchored, 0, "nothing is placed while the answer is still being delivered")
         XCTAssertTrue(presenter.isShown, "a second notice must not stack while this one waits")
         XCTAssertFalse(presenter.show(.accessibilityNeeded, from: button))
-        RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+        // Both objects are weakly captured by the queued presentation.
+        withExtendedLifetime((presenter, button)) {
+            wait(for: [shown], timeout: 3)
+        }
         XCTAssertEqual(anchored, 1)
     }
 
