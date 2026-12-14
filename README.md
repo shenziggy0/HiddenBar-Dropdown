@@ -21,7 +21,7 @@
 
 ## Hidden Bar Dropdown（这个分支）
 
-这是 [Hidden Bar](https://github.com/consolelabs/hidden)（上游曾用名 dwarvesf/hidden，MIT）的分支。原作者与 MIT 许可保留，见 [LICENSE](LICENSE)。自 v1.0.2-dropdown 起，本轮可独立授权的原创部分适用[非商业使用许可](LICENSE-DROPDOWN)。没有付费墙，也不会上传使用数据。
+这是 [Hidden Bar](https://github.com/consolelabs/hidden)（上游曾用名 dwarvesf/hidden，MIT）的分支。原作者与 MIT 许可保留，见 [LICENSE](LICENSE)。自 v1.0.2-dropdown 起，可独立授权的原创部分适用[非商业使用许可](LICENSE-DROPDOWN)。没有付费墙，也不会上传使用数据。
 
 点击箭头时，被隐藏的图标默认出现在菜单栏**下方的一条下拉条**里，而不是把菜单栏横向撑开。点下拉条里的图标会打开那个应用自己的菜单。设置里可以把「点击箭头时」改回「在菜单栏中展开」，那就是原来的做法。
 
@@ -42,7 +42,7 @@
 
 ## Hidden Bar Dropdown (this fork)
 
-This is a fork of [Hidden Bar](https://github.com/consolelabs/hidden) (upstream was dwarvesf/hidden, MIT). Original attribution and the MIT license stay in [LICENSE](LICENSE). Only the separately identified original contributions in v1.0.2-dropdown are covered by [LICENSE-DROPDOWN](LICENSE-DROPDOWN). There is no paywall and no telemetry.
+This is a fork of [Hidden Bar](https://github.com/consolelabs/hidden) (upstream was dwarvesf/hidden, MIT). Original attribution and the MIT license stay in [LICENSE](LICENSE). Only the original contributions identified for v1.0.2-dropdown and v1.1.0-dropdown are covered by [LICENSE-DROPDOWN](LICENSE-DROPDOWN). There is no paywall and no telemetry.
 
 Clicking the arrow opens the hidden icons in a **strip under the menu bar** by default, instead of widening the menu bar. Clicking an icon in the strip opens that app's own menu. Settings → “When you click the arrow” → “In the menu bar” keeps the original inline behavior.
 
