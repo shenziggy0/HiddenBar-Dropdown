@@ -56,3 +56,63 @@ enum AppDefaults {
         isRunningUnderXCTest ? testSuiteName : Bundle.main.bundleIdentifier
     }
 }
+
+/// Finder can replace an app with another copy of the same build. The file
+/// number changes on replacement but survives relaunches and a rename.
+enum InstallationPermissionReset {
+    private static let dropdownID = "com.shenziggy0.hiddenbar-dropdown"
+    private static let key = "dropdownPermissionResetInstallation"
+
+    static func commandsForLaunch(bundleID: String?, version: String, build: String,
+                                  executable: URL?, installed: Bool, underXCTest: Bool,
+                                  defaults: UserDefaults) -> [[String]] {
+        guard installed, !underXCTest, bundleID == dropdownID, let executable,
+              let attributes = try? FileManager.default.attributesOfItem(atPath: executable.path),
+              let number = attributes[.systemFileNumber] as? NSNumber,
+              let modified = attributes[.modificationDate] as? Date else { return [] }
+        let installation = "\(version)/\(build)/\(number)/\(modified.timeIntervalSinceReferenceDate.bitPattern)"
+        guard defaults.string(forKey: key) != installation else { return [] }
+
+        // Record the attempt before revocation. Even if macOS requires a
+        // relaunch, never clear a permission the user just granted on restart.
+        defaults.set(installation, forKey: key)
+        return [["reset", "Accessibility", dropdownID], ["reset", "ScreenCapture", dropdownID]]
+    }
+
+    #if HIDDENBAR_NATIVE_VISIBILITY && !DEBUG
+    static func prepareForLaunch(completion: @escaping () -> Void) {
+        let app = Bundle.main
+        let folders = FileManager.default.urls(for: .applicationDirectory, in: [.localDomainMask, .userDomainMask])
+        let commands = commandsForLaunch(
+            bundleID: app.bundleIdentifier,
+            version: app.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "",
+            build: app.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "",
+            executable: app.executableURL,
+            installed: NativeVisibilityEngine.isInApplicationsFolder(app.bundleURL, applicationFolders: folders),
+            underXCTest: AppDefaults.isRunningUnderXCTest, defaults: AppDefaults.store)
+        guard !commands.isEmpty else { return completion() }
+
+        DispatchQueue.global(qos: .userInitiated).async {
+            for arguments in commands {
+                let task = Process()
+                task.executableURL = URL(fileURLWithPath: "/usr/bin/tccutil")
+                task.arguments = arguments
+                let finished = DispatchSemaphore(value: 0)
+                task.terminationHandler = { _ in finished.signal() }
+                do {
+                    try task.run()
+                    if finished.wait(timeout: .now() + 5) == .timedOut {
+                        if task.isRunning { task.terminate() }
+                        NSLog("Permission reset timed out for \(arguments[1])")
+                    } else if task.terminationStatus != 0 {
+                        NSLog("Permission reset failed for \(arguments[1]), exit \(task.terminationStatus)")
+                    }
+                } catch {
+                    NSLog("Could not reset \(arguments[1]): \(error.localizedDescription)")
+                }
+            }
+            DispatchQueue.main.async { completion() }
+        }
+    }
+    #endif
+}

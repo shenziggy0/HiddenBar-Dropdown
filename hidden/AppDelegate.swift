@@ -14,7 +14,8 @@ import ServiceManagement
 
 class AppDelegate: NSObject, NSApplicationDelegate{
     
-    var statusBarController = StatusBarController()
+    // Its initializer starts permission observation and schedules icon capture.
+    lazy var statusBarController = StatusBarController()
 
     /// Every global shortcut; a feature adds its own with `register(key:handler:)`.
     let hotKeys = HotKeyRegistry.shared
@@ -29,6 +30,15 @@ class AppDelegate: NSObject, NSApplicationDelegate{
         AppStoreMigration.shared.captureLaunchState()
         #endif
         guard ensureSingleInstance() else { return }
+        #if HIDDENBAR_NATIVE_VISIBILITY && !DEBUG
+        InstallationPermissionReset.prepareForLaunch { [weak self] in self?.finishLaunching() }
+        #else
+        finishLaunching()
+        #endif
+    }
+
+    private func finishLaunching() {
+        _ = statusBarController
         #if HIDDENBAR_NATIVE_VISIBILITY
         // Pinned sections (beta) fill the Settings tab the native engine has.
         if MenuBarEngineFactory.usesNativeEngine() {

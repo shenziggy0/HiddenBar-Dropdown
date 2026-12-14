@@ -15,8 +15,6 @@ import ApplicationServices
 enum PaletteItemPresser {
     // A menu bar app may be busy; the lookup stays short so a retry can follow.
     private static let messagingTimeout: Float = 0.5
-    // NSPopUpMenuWindowLevel: menus and popovers sit here; status item buttons are lower.
-    static let menuWindowLayer = 101
 
     /// Looks for an icon of `bundle` inside a menu bar and presses it. Runs the
     /// Accessibility reads off the main thread; `completion` runs on the main thread.
@@ -30,21 +28,29 @@ enum PaletteItemPresser {
     }
 
     static func isMenuOpen(bundle: String) -> Bool {
-        return !menuWindowIDs(bundle: bundle).isEmpty
+        return !menuWindowIDs(bundle: bundle, includeStatusPopups: false).isEmpty
     }
 
     /// High windows this app already has. A dropdown click treats only a new one
     /// as its menu, so a notch or overlay that is always up does not keep the
     /// icon on the menu bar.
-    static func menuWindowIDs(bundle: String) -> Set<CGWindowID> {
+    static func menuWindowIDs(bundle: String, includeStatusPopups: Bool = true) -> Set<CGWindowID> {
         let pids = Set(runningPids(of: bundle))
         guard !pids.isEmpty,
               let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] else { return [] }
         var ids = Set<CGWindowID>()
         for window in windows {
             guard let pid = window[kCGWindowOwnerPID as String] as? pid_t, pids.contains(pid),
-                  let layer = window[kCGWindowLayer as String] as? Int, layer >= menuWindowLayer,
+                  let layer = window[kCGWindowLayer as String] as? Int,
                   let number = window[kCGWindowNumber as String] as? UInt32 else { continue }
+            // Some popovers share the status item's level. Only count windows
+            // hanging below the bar, never the temporarily revealed icon itself.
+            if layer < AutoCollapsePopupGuard.popUpMenuLayer {
+                guard includeStatusPopups, layer == AutoCollapsePopupGuard.statusLayer,
+                      let bounds = window[kCGWindowBounds as String] as? NSDictionary,
+                      let frame = CGRect(dictionaryRepresentation: bounds),
+                      menuBarBands().contains(where: { AutoCollapsePopupGuard.hangs(frame, from: $0) }) else { continue }
+            }
             ids.insert(CGWindowID(number))
         }
         return ids

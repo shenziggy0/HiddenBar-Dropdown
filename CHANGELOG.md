@@ -6,6 +6,8 @@
 - Brazilian Portuguese (pt-BR) translation: every string, the app menu, and the Settings › General › "App language" list, where it shows as "português (Brasil)".
 
 ### Fixed
+- permissions: reset Accessibility and Screen Recording for Hidden Bar Dropdown once on first launch after installing or replacing the direct release in Applications.
+- dropdown: keep the selected app's menu open past the 3.5 second timeout, even when the Accessibility press blocks or reports a failure while the menu is visible.
 - dropdown: scroll long icon rows within the active display and ignore expired clicks or restore timers when another icon is opened.
 - dropdown: remove icons from the dropdown and the Menu bar icons list when their apps quit, and restore them with their saved Hide settings when the apps restart.
 - status-bar: keep auto-collapse pointer deferral, hover-to-expand, and reveal gestures (scroll, empty-click, shake) working when "Automatically hide and show the menu bar" is on by sharing the auto-hide-safe menu bar height floor across all band checks.

@@ -41,6 +41,7 @@ final class PaletteRevealSessionTests: XCTestCase {
     private var allowCompletions: [(PaletteLift) -> Void] = []
     private var holdsAllow = false
     private var pressOutcomes: [PalettePressOutcome] = []
+    private var pendingPress: ((PalettePressOutcome) -> Void)?
     private var menuOpen = false
     private var appActive = false
     private var results: [PaletteOpenResult] = []
@@ -53,13 +54,15 @@ final class PaletteRevealSessionTests: XCTestCase {
         allowCompletions = []
         holdsAllow = false
         pressOutcomes = [.pressed]
+        pendingPress = nil
         menuOpen = false
         appActive = false
         results = []
     }
 
-    private func makeSession() -> PaletteRevealSession {
+    private func makeSession(timing: PaletteRevealSession.Timing = .init()) -> PaletteRevealSession {
         return PaletteRevealSession(
+            timing: timing,
             now: { [unowned self] in time.now },
             after: { [unowned self] in time.after($0, $1) },
             allow: { [unowned self] bundle, done in
@@ -68,6 +71,10 @@ final class PaletteRevealSessionTests: XCTestCase {
             },
             press: { [unowned self] bundle, done in
                 log.append("press \(bundle)")
+                if pressOutcomes.isEmpty {
+                    pendingPress = done
+                    return
+                }
                 done(pressOutcomes.count > 1 ? pressOutcomes.removeFirst() : pressOutcomes[0])
             },
             menuIsOpen: { [unowned self] _ in menuOpen },
@@ -166,6 +173,107 @@ final class PaletteRevealSessionTests: XCTestCase {
         time.advance(to: 700)
         XCTAssertEqual(session.lastEndReason, "menuCap")
         XCTAssertFalse(log.contains("restore"))
+    }
+
+    // MARK: dropdown
+
+    func test_dropdownKeepsMenuUntilDismissalPastShortDeadline() {
+        let session = makeSession(timing: .dropdown)
+        open(session)
+        time.advance(to: 0.2)
+        menuOpen = true
+        time.advance(to: 30)
+        XCTAssertTrue(session.isActive)
+        XCTAssertEqual(log, ["allow com.paste", "press com.paste"])
+        menuOpen = false
+        time.advance(to: 30.2)
+        XCTAssertEqual(session.lastEndReason, "menuClosed")
+        XCTAssertEqual(log, ["allow com.paste", "press com.paste", "restore"])
+        XCTAssertEqual(results, [.opened])
+    }
+
+    func test_dropdownObservesMenuWhilePressBlocksAndIgnoresLateFailure() {
+        pressOutcomes = []
+        let session = makeSession(timing: .dropdown)
+        open(session)
+        time.advance(to: 0.2)
+        menuOpen = true
+        time.advance(to: 0.4)
+        XCTAssertEqual(results, [.opened])
+        pendingPress?(.noPress)
+        time.advance(to: 10)
+        XCTAssertTrue(session.isActive)
+        menuOpen = false
+        time.advance(to: 11)
+        XCTAssertEqual(results, [.opened])
+        XCTAssertEqual(log, ["allow com.paste", "press com.paste", "restore"])
+    }
+
+    func test_dropdownMenuCanAppearJustAfterPressFailure() {
+        pressOutcomes = [.noPress]
+        let session = makeSession(timing: .dropdown)
+        open(session)
+        time.advance(to: 0.3)
+        XCTAssertTrue(results.isEmpty)
+        menuOpen = true
+        time.advance(to: 5)
+        XCTAssertEqual(results, [.opened])
+        XCTAssertTrue(session.isActive)
+        menuOpen = false
+        time.advance(to: 6)
+        XCTAssertEqual(session.lastEndReason, "menuClosed")
+    }
+
+    func test_dropdownFailedPressWithoutMenuStillRestores() {
+        pressOutcomes = [.noPress]
+        let session = makeSession(timing: .dropdown)
+        open(session)
+        time.advance(to: 2)
+        XCTAssertEqual(results, [.noPress])
+        XCTAssertEqual(log, ["allow com.paste", "press com.paste", "restore"])
+        XCTAssertFalse(session.isActive)
+    }
+
+    func test_dropdownStalledPressWithoutMenuStillTimesOut() {
+        pressOutcomes = []
+        let session = makeSession(timing: .dropdown)
+        open(session)
+        time.advance(to: 4)
+        pendingPress?(.pressed)
+        XCTAssertEqual(session.lastEndReason, "sessionCap")
+        XCTAssertEqual(results, [.unavailable])
+        XCTAssertEqual(log, ["allow com.paste", "press com.paste", "restore"])
+    }
+
+    func test_dropdownDeadlineChecksBetweenPolls() {
+        pressOutcomes = []
+        let session = makeSession(timing: .dropdown)
+        open(session)
+        time.advance(to: 3.49)
+        menuOpen = true
+        time.advance(to: 3.5)
+        XCTAssertEqual(results, [.opened])
+        menuOpen = false
+        time.advance(to: 4)
+        XCTAssertEqual(session.lastEndReason, "menuClosed")
+    }
+
+    func test_dropdownSupersededPressCannotEndNextMenu() {
+        pressOutcomes = []
+        let session = makeSession(timing: .dropdown)
+        open(session, "com.one")
+        time.advance(to: 1)
+        let first = pendingPress
+        open(session, "com.two")
+        time.advance(to: 1.2)
+        menuOpen = true
+        first?(.noPress)
+        time.advance(to: 6)
+        XCTAssertEqual(results, [.unavailable, .opened])
+        XCTAssertTrue(session.isActive)
+        menuOpen = false
+        time.advance(to: 7)
+        XCTAssertEqual(log, ["allow com.one", "press com.one", "restore", "allow com.two", "press com.two", "restore"])
     }
 
     // MARK: apps that open a panel
