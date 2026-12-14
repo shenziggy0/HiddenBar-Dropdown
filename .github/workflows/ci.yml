@@ -1,19 +1,51 @@
-name: Inspect Dropdown 1.1.0 test failures
+name: Verify Hidden Bar Dropdown 1.1.0 (Intel)
 on: workflow_dispatch
 permissions:
-  actions: read
   contents: read
 jobs:
-  inspect:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
+  test:
+    name: Build and test (${{ matrix.scheme }})
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { scheme: "Hidden Bar", key: direct }
+          - { scheme: "Hidden Bar App Store", key: appstore }
+    env:
+      HIDDEN_TEST_DD: ${{ github.workspace }}/.ci-dd
+      # Nothing reads the index store or dSYMs in CI; skipping both shortens the build.
+      HIDDEN_TEST_EXTRA_SETTINGS: COMPILER_INDEX_STORE_ENABLE=NO DEBUG_INFORMATION_FORMAT=dwarf
     steps:
-      - name: Identify failures in the test output
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: shenziggy0/HiddenBar-Dropdown
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+        with:
+          ref: 0a2f97548513a1036b2b87689a3f4376ca4bfbf0
+          persist-credentials: false
+
+      - name: Select newest Xcode
+        run: |
+          newest=$(ls -d /Applications/Xcode_*.app | grep -E '/Xcode_[0-9]+\.[0-9]+\.app$' | sort -V | tail -1)
+          echo "Selecting $newest"
+          sudo xcode-select -s "$newest/Contents/Developer"
+          xcodebuild -version
+          echo "XCODE_VERSION=$(xcodebuild -version | awk '/Build version/ {print $3}')" >> "$GITHUB_ENV"
+
+      - name: Build and test
         run: |
           set -euo pipefail
-          test "$(gh api repos/$GH_REPO/actions/runs/49317092597 --jq .head_sha)" = 2b4c7f9501ba07b2b7cff1c88cac0c985d2b8530
-          gh run download 49317092597 -p 'xcresult-*' -D results
-          find results -type f -name '*.log' -exec grep -iE 'error:|Test Case .*failed|Failing tests|Test suite .*failed|[0-9]+ failures? \(' {} + | grep -v '0 failures (0 unexpected)' | cut -c1-500 | tail -40 || true
+          test "$(git rev-parse HEAD)" = 0a2f97548513a1036b2b87689a3f4376ca4bfbf0
+          if ! bash scripts/test.sh --scheme ${{ matrix.key }}; then
+            grep -hE 'error: .?\[|: error:|Test Case .* failed \(|Failing tests' .ci-dd/results/*/*.log | cut -c1-500 | tail -30 || true
+            exit 1
+          fi
+
+      - name: Upload result bundles
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: xcresult-${{ matrix.key }}-${{ github.run_id }}
+          path: .ci-dd/results
+          retention-days: 7
+
