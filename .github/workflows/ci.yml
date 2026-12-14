@@ -1,70 +1,27 @@
-name: Verify and stage Dropdown 1.1.0 draft
+name: Test Dropdown 1.1.0 on one Mac
 on: workflow_dispatch
 permissions:
   contents: read
-  actions: read
 jobs:
-  stage:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 8
-    permissions:
-      actions: read
-      contents: write
+  test:
+    runs-on: macos-26
+    timeout-minutes: 30
+    env:
+      HIDDEN_TEST_DD: ${{ github.workspace }}/.ci-dd
+      HIDDEN_TEST_EXTRA_SETTINGS: COMPILER_INDEX_STORE_ENABLE=NO DEBUG_INFORMATION_FORMAT=dwarf
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: 0a2f97548513a1036b2b87689a3f4376ca4bfbf0
           persist-credentials: false
-          fetch-depth: 2
-      - name: Check source, packages and draft
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: shenziggy0/HiddenBar-Dropdown
+      - name: Run both complete suites
         run: |
           set -euo pipefail
-          git diff --exit-code bcc724e77217fb3640a012f36ef0154f9879d97b HEAD -- hidden "Hidden Bar.xcodeproj" LICENSE LICENSE-DROPDOWN
-          test "$(gh api repos/$GH_REPO/actions/jobs/151749980502 --jq '[.head_sha,.conclusion]|@tsv')" = $'2b4c7f9501ba07b2b7cff1c88cac0c985d2b8530\tsuccess'
-          gh run download 49317092597 -n dropdown-110 -D packages
-          cd packages
-          echo '20565c769ac16a511d9e441151a3241414f7db065d1288ed16f4b6ec9049c3b0  Hidden-Bar-Dropdown-1.1.0.zip' | sha256sum -c -
-          echo '3ebe59a4a14479d8a38bc36fd08dc52491d38853f692acd55411c8775c7bd0c8  Hidden-Bar-Dropdown-1.1.0.dmg' | sha256sum -c -
-          sha256sum -c SHA256SUMS
-          cd ..
-          python3 - packages <<'PY'
-          from pathlib import Path
-          import hashlib,zipfile,sys,plistlib,re
-          p=Path(sys.argv[1])
-          checks={}
-          for line in (p/'SHA256SUMS').read_text().splitlines():
-              digest,filename=line.split()
-              assert re.fullmatch('[a-f0-9]{64}',digest)
-              assert filename in ['Hidden-Bar-Dropdown-1.1.0.dmg','Hidden-Bar-Dropdown-1.1.0.zip']
-              data=(p/filename).read_bytes()
-              assert len(data)>1000000 and hashlib.sha256(data).hexdigest()==digest
-              checks[filename]=digest
-              print(filename,len(data),digest)
-          assert len(checks)==2
-          z=zipfile.ZipFile(p/'Hidden-Bar-Dropdown-1.1.0.zip')
-          assert z.testzip() is None
-          app='Hidden Bar Dropdown.app/Contents/'
-          pl=plistlib.loads(z.read(app+'Info.plist'))
-          for key,value in {'CFBundleIdentifier':'com.shenziggy0.hiddenbar-dropdown','CFBundleShortVersionString':'1.1.0','CFBundleVersion':'28'}.items(): assert pl[key]==value
-          assert not pl.get('SUFeedURL')
-          for name in ['LICENSE','LICENSE-DROPDOWN','HotKey-LICENSE.txt','Sparkle-LICENSE.txt']:
-              b=z.read(app+'Resources/Licenses/'+name)
-              assert len(b)>100
-              if name.startswith('LICENSE'): assert b==Path(name).read_bytes()
-              print(name,len(b))
-          macho=z.read(app+'MacOS/Hidden Bar Dropdown')
-          import struct
-          magic,n=struct.unpack_from('>II',macho)
-          assert magic in [0xcafebabe,0xcafebabf]
-          archs={struct.unpack_from('>I',macho,8+i*(20 if magic==0xcafebabe else 32))[0] for i in range(n)}
-          assert {0x01000007,0x0100000c}<=archs
-          assert b'/usr/bin/tccutil' in macho and b'dropdownPermissionResetInstallation' in macho
-          print('verified bundle 1.1.0 (28), universal app, permission reset present, no updater feed')
-          PY
-          test "$(gh api repos/$GH_REPO/releases/481838964 --jq '[.tag_name,.draft,.target_commitish]|@tsv')" = $'v1.1.0-dropdown\ttrue\t0a2f97548513a1036b2b87689a3f4376ca4bfbf0'
-          cd packages
-          gh release upload v1.1.0-dropdown Hidden-Bar-Dropdown-1.1.0.dmg Hidden-Bar-Dropdown-1.1.0.zip SHA256SUMS
-          sha256sum SHA256SUMS
+          test "$(git rev-parse HEAD)" = 0a2f97548513a1036b2b87689a3f4376ca4bfbf0
+          newest=$(ls -d /Applications/Xcode_*.app | grep -E '/Xcode_[0-9]+\.[0-9]+\.app$' | sort -V | tail -1)
+          sudo xcode-select -s "$newest/Contents/Developer"
+          xcodebuild -version
+          if ! bash scripts/test.sh --serial; then
+            grep -hE 'error: .?\[|: error:|Test Case .* failed \(|Failing tests' .ci-dd/results/*/*.log | cut -c1-500 | tail -30 || true
+            exit 1
+          fi
