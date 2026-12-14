@@ -1,10 +1,10 @@
-name: Package Hidden Bar Dropdown 1.1.0
+name: Verify and package Hidden Bar Dropdown 1.1.0 (macOS 26)
 on: workflow_dispatch
 permissions:
   contents: read
 jobs:
   package:
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -92,3 +92,46 @@ jobs:
           path: packages/
           if-no-files-found: error
           retention-days: 3
+  test:
+    name: Build and test (${{ matrix.scheme }})
+    runs-on: macos-26
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { scheme: "Hidden Bar", key: direct }
+          - { scheme: "Hidden Bar App Store", key: appstore }
+    env:
+      HIDDEN_TEST_DD: ${{ github.workspace }}/.ci-dd
+      # Nothing reads the index store or dSYMs in CI; skipping both shortens the build.
+      HIDDEN_TEST_EXTRA_SETTINGS: COMPILER_INDEX_STORE_ENABLE=NO DEBUG_INFORMATION_FORMAT=dwarf
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+        with:
+          ref: bcc724e77217fb3640a012f36ef0154f9879d97b
+          persist-credentials: false
+
+      - name: Select newest Xcode
+        run: |
+          newest=$(ls -d /Applications/Xcode_*.app | grep -E '/Xcode_[0-9]+\.[0-9]+\.app$' | sort -V | tail -1)
+          echo "Selecting $newest"
+          sudo xcode-select -s "$newest/Contents/Developer"
+          xcodebuild -version
+          echo "XCODE_VERSION=$(xcodebuild -version | awk '/Build version/ {print $3}')" >> "$GITHUB_ENV"
+
+      - name: Build and test
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = bcc724e77217fb3640a012f36ef0154f9879d97b
+          bash scripts/test.sh --scheme ${{ matrix.key }}
+
+      - name: Upload result bundles
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: xcresult-${{ matrix.key }}-${{ github.run_id }}
+          path: .ci-dd/results
+          retention-days: 7
+
