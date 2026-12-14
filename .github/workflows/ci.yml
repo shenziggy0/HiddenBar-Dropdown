@@ -1,137 +1,19 @@
-name: Verify and package Hidden Bar Dropdown 1.1.0 (macOS 26)
+name: Inspect Dropdown 1.1.0 test failures
 on: workflow_dispatch
 permissions:
+  actions: read
   contents: read
 jobs:
-  package:
-    runs-on: macos-26
-    timeout-minutes: 25
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: bcc724e77217fb3640a012f36ef0154f9879d97b
-          persist-credentials: false
-      - name: Build universal Direct app
+      - name: Identify failures in the test output
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: shenziggy0/HiddenBar-Dropdown
         run: |
           set -euo pipefail
-          newest=$(ls -d /Applications/Xcode_*.app | grep -E '/Xcode_[0-9]+\.[0-9]+\.app$' | sort -V | tail -1)
-          sudo xcode-select -s "$newest/Contents/Developer"
-          xcodebuild -version
-          test "$(git rev-parse HEAD)" = bcc724e77217fb3640a012f36ef0154f9879d97b
-          echo "::notice::Source bcc724e77217fb3640a012f36ef0154f9879d97b"
-          xcodebuild -project 'Hidden Bar.xcodeproj' -scheme 'Hidden Bar' -configuration Release-Direct \
-            -destination 'generic/platform=macOS' -derivedDataPath "$RUNNER_TEMP/dd" \
-            -onlyUsePackageVersionsFromResolvedFile ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO \
-            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= build -quiet
-          git diff --exit-code
-          swiftc hidden/Features/Dropdown/DropdownLayout.swift hidden/Features/Dropdown/DropdownController.swift \
-            hidden/Features/Palette/PalettePlacement.swift hidden/Features/Palette/PaletteRevealSession.swift \
-            hidden/Extensions/String+Extension.swift HiddenBarTests/DropdownRegression/main.swift -o "$RUNNER_TEMP/dropdown-check"
-          "$RUNNER_TEMP/dropdown-check"
-      - name: Sign and verify both packages
-        run: |
-          set -euo pipefail
-          set -E
-          mkdir -p "$RUNNER_TEMP/volume"
-          exec 2> >(tee "$RUNNER_TEMP/package-errors" >&2)
-          trap 'echo "::error::Step failed at line $LINENO: $BASH_COMMAND"; tail -8 "$RUNNER_TEMP/package-errors" | while IFS= read -r msg; do echo "::error::$msg"; done' ERR
-          name='Hidden Bar Dropdown'
-          stage="$RUNNER_TEMP/stage"
-          app="$stage/$name.app"
-          mkdir -p "$stage" packages
-          ditto "$RUNNER_TEMP/dd/Build/Products/Release-Direct/$name.app" "$app"
-          licenses="$app/Contents/Resources/Licenses"
-          mkdir -p "$licenses"
-          cp LICENSE LICENSE-DROPDOWN "$licenses/"
-          for package in HotKey Sparkle; do
-            source=$(find "$RUNNER_TEMP/dd/SourcePackages/checkouts" -type f -iname 'license*' | grep -i "/$package/license[^/]*$" | head -1)
-            test -s "$source"
-            cp "$source" "$licenses/$package-LICENSE.txt"
-          done
-          codesign --force --sign - --timestamp=none "$app"
-          check_app() {
-            local bundle="$1" plist="$1/Contents/Info.plist"
-            codesign --verify --deep --strict --verbose=2 "$bundle"
-            local archs
-            archs=$(lipo -archs "$bundle/Contents/MacOS/$name")
-            echo "::notice::Architectures $archs"
-            grep -qw arm64 <<< "$archs"
-            grep -qw x86_64 <<< "$archs"
-            test "$(plutil -extract CFBundleShortVersionString raw "$plist")" = 1.1.0
-            test "$(plutil -extract CFBundleVersion raw "$plist")" = 28
-            test "$(plutil -extract CFBundleIdentifier raw "$plist")" = com.shenziggy0.hiddenbar-dropdown
-            for file in LICENSE LICENSE-DROPDOWN HotKey-LICENSE.txt Sparkle-LICENSE.txt; do
-              cmp "$licenses/$file" "$bundle/Contents/Resources/Licenses/$file"
-            done
-          }
-          check_app "$app"
-          codesign -dv --verbose=4 "$app" 2>&1 | grep '^Signature=adhoc'
-          zip=packages/Hidden-Bar-Dropdown-1.1.0.zip
-          dmg=packages/Hidden-Bar-Dropdown-1.1.0.dmg
-          ditto -c -k --keepParent --sequesterRsrc "$app" "$zip"
-          ditto -x -k "$zip" "$RUNNER_TEMP/unpacked"
-          check_app "$RUNNER_TEMP/unpacked/$name.app"
-          ln -s /Applications "$stage/Applications"
-          for attempt in 1 2 3; do
-            if hdiutil create -fs HFS+ -volname "$name" -srcfolder "$stage" -format UDZO -ov "$dmg"; then break; fi
-            sleep 4
-          done
-          test -s "$dmg"
-          hdiutil verify "$dmg"
-          hdiutil attach -nobrowse -noautoopen -readonly -mountpoint "$RUNNER_TEMP/volume" "$dmg"
-          check_app "$RUNNER_TEMP/volume/$name.app"
-          cd "$GITHUB_WORKSPACE"
-          hdiutil detach "$RUNNER_TEMP/volume"
-          cd packages
-          shasum -a 256 *.dmg *.zip | tee SHA256SUMS
-          shasum -a 256 -c SHA256SUMS
-          while IFS= read -r line; do echo "::notice::$line"; done < SHA256SUMS
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: dropdown-110
-          path: packages/
-          if-no-files-found: error
-          retention-days: 3
-  test:
-    name: Build and test (${{ matrix.scheme }})
-    runs-on: macos-26
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { scheme: "Hidden Bar", key: direct }
-          - { scheme: "Hidden Bar App Store", key: appstore }
-    env:
-      HIDDEN_TEST_DD: ${{ github.workspace }}/.ci-dd
-      # Nothing reads the index store or dSYMs in CI; skipping both shortens the build.
-      HIDDEN_TEST_EXTRA_SETTINGS: COMPILER_INDEX_STORE_ENABLE=NO DEBUG_INFORMATION_FORMAT=dwarf
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-        with:
-          ref: bcc724e77217fb3640a012f36ef0154f9879d97b
-          persist-credentials: false
-
-      - name: Select newest Xcode
-        run: |
-          newest=$(ls -d /Applications/Xcode_*.app | grep -E '/Xcode_[0-9]+\.[0-9]+\.app$' | sort -V | tail -1)
-          echo "Selecting $newest"
-          sudo xcode-select -s "$newest/Contents/Developer"
-          xcodebuild -version
-          echo "XCODE_VERSION=$(xcodebuild -version | awk '/Build version/ {print $3}')" >> "$GITHUB_ENV"
-
-      - name: Build and test
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD)" = bcc724e77217fb3640a012f36ef0154f9879d97b
-          bash scripts/test.sh --scheme ${{ matrix.key }}
-
-      - name: Upload result bundles
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: xcresult-${{ matrix.key }}-${{ github.run_id }}
-          path: .ci-dd/results
-          retention-days: 7
-
+          test "$(gh api repos/$GH_REPO/actions/runs/49317092597 --jq .head_sha)" = 2b4c7f9501ba07b2b7cff1c88cac0c985d2b8530
+          gh run download 49317092597 -p 'xcresult-*' -D results
+          find results -type f -name '*.log' -exec grep -iE 'error:|Test Case .*failed|Failing tests|Test suite .*failed|[0-9]+ failures? \(' {} + | grep -v '0 failures (0 unexpected)' | cut -c1-500 | tail -40 || true
