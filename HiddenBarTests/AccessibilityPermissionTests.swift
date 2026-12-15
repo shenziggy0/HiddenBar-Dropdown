@@ -110,3 +110,59 @@ final class AccessibilityPermissionTests: XCTestCase {
         _ = permission
     }
 }
+
+/// Only exercise the launch decision. No test runs tccutil.
+final class InstallationPermissionResetTests: XCTestCase {
+    private let suite = "test.dropdown.install." + UUID().uuidString
+    private lazy var defaults = UserDefaults(suiteName: suite)!
+    private let id = "com.shenziggy0.hiddenbar-dropdown"
+    private let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+
+    override func setUpWithError() throws {
+        try Data("app".utf8).write(to: file)
+    }
+
+    override func tearDownWithError() throws {
+        defaults.removePersistentDomain(forName: suite)
+        try FileManager.default.removeItem(at: file)
+    }
+
+    private func launch(bundle: String = "com.shenziggy0.hiddenbar-dropdown", version: String = "1.0",
+                        build: String = "1", installed: Bool = true, testing: Bool = false) -> [[String]] {
+        InstallationPermissionReset.commandsForLaunch(
+            bundleID: bundle, version: version, build: build, executable: file,
+            installed: installed, underXCTest: testing, defaults: defaults)
+    }
+
+    func test_onlyResetsTwoServicesOnceAndKeepsSettings() {
+        defaults.set(["example.app"], forKey: "savedIcons")
+        XCTAssertEqual(launch(), [["reset", "Accessibility", id], ["reset", "ScreenCapture", id]])
+        XCTAssertEqual(launch(), [])
+        XCTAssertEqual(defaults.stringArray(forKey: "savedIcons"), ["example.app"])
+    }
+
+    func test_sameBuildReplacedAtSamePath() throws {
+        XCTAssertEqual(launch().count, 2)
+        let date = try XCTUnwrap(FileManager.default.attributesOfItem(atPath: file.path)[.modificationDate] as? Date)
+        try Data("app".utf8).write(to: file, options: .atomic)
+        try FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: file.path)
+        XCTAssertEqual(launch().count, 2)
+        XCTAssertTrue(launch().isEmpty)
+    }
+
+    func test_versionAndBuildChanges() {
+        XCTAssertEqual(launch().count, 2)
+        XCTAssertEqual(launch(build: "2").count, 2)
+        XCTAssertTrue(launch(build: "2").isEmpty)
+        XCTAssertEqual(launch(version: "1.1", build: "2").count, 2)
+        XCTAssertTrue(launch(version: "1.1", build: "2").isEmpty)
+    }
+
+    func test_otherBundlesUninstalledCopiesAndTestHostsNeverReset() {
+        XCTAssertTrue(launch(bundle: "com.dwarvesv.minimalbar").isEmpty)
+        XCTAssertTrue(launch(bundle: "").isEmpty)
+        XCTAssertTrue(launch(installed: false).isEmpty)
+        XCTAssertTrue(launch(testing: true).isEmpty)
+        XCTAssertEqual(launch().count, 2)
+    }
+}

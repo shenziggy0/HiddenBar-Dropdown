@@ -21,7 +21,7 @@
 
 ## Hidden Bar Dropdown（这个分支）
 
-这是 [Hidden Bar](https://github.com/consolelabs/hidden)（上游曾用名 dwarvesf/hidden，MIT）的分支。原作者与 MIT 许可保留，见 [LICENSE](LICENSE)。自 v1.0.2-dropdown 起，本轮可独立授权的原创部分适用[非商业使用许可](LICENSE-DROPDOWN)。没有付费墙，也不会上传使用数据。
+这是 [Hidden Bar](https://github.com/consolelabs/hidden)（上游曾用名 dwarvesf/hidden，MIT）的分支。原作者与 MIT 许可保留，见 [LICENSE](LICENSE)。自 v1.0.2-dropdown 起，可独立授权的原创部分适用[非商业使用许可](LICENSE-DROPDOWN)。没有付费墙，也不会上传使用数据。
 
 点击箭头时，被隐藏的图标默认出现在菜单栏**下方的一条下拉条**里，而不是把菜单栏横向撑开。点下拉条里的图标会打开那个应用自己的菜单。设置里可以把「点击箭头时」改回「在菜单栏中展开」，那就是原来的做法。
 
@@ -34,9 +34,15 @@
 - **辅助功能**：读取菜单栏图标，并在你点击下拉条时打开该应用自己的菜单。
 - **屏幕录制**（可选）：把菜单栏上的真实图标画进下拉条。不允许时显示各应用自己的图标。画面只留在本机内存里。
 
+### 覆盖安装与权限
+
+退出 Hidden Bar Dropdown，将新版放入「应用程序」并替换旧版，再从那里启动。这个分支使用临时签名，无需付费开发者账号。Direct 发布版会在每次安装后的首次启动时，尝试重置本应用的**辅助功能**和**屏幕录制**权限。普通重启保留授权，隐藏列表和快捷键不受影响。
+
+请重新允许辅助功能。需要真实菜单栏图标时，再点「显示真实图标」允许屏幕录制。若系统要求重启应用，按提示操作。[查看重置范围与故障处理](docs/dropdown-permissions.md)。
+
 ## Hidden Bar Dropdown (this fork)
 
-This is a fork of [Hidden Bar](https://github.com/consolelabs/hidden) (upstream was dwarvesf/hidden, MIT). Original attribution and the MIT license stay in [LICENSE](LICENSE). Only the separately identified original contributions in v1.0.2-dropdown are covered by [LICENSE-DROPDOWN](LICENSE-DROPDOWN). There is no paywall and no telemetry.
+This is a fork of [Hidden Bar](https://github.com/consolelabs/hidden) (upstream was dwarvesf/hidden, MIT). Original attribution and the MIT license stay in [LICENSE](LICENSE). Only the original contributions identified for v1.0.2-dropdown and v1.1.0-dropdown are covered by [LICENSE-DROPDOWN](LICENSE-DROPDOWN). There is no paywall and no telemetry.
 
 Clicking the arrow opens the hidden icons in a **strip under the menu bar** by default, instead of widening the menu bar. Clicking an icon in the strip opens that app's own menu. Settings → “When you click the arrow” → “In the menu bar” keeps the original inline behavior.
 
@@ -48,6 +54,10 @@ Two permissions, each explained when you need it:
 
 - **Accessibility**: read menu-bar icons, and open an app's own menu when you click it in the strip.
 - **Screen Recording** (optional): copy the real menu-bar pictures into the strip. Until you allow it, the strip shows each app's icon. Pictures stay in memory on this Mac.
+
+### Permissions after installing an update
+
+Quit Hidden Bar Dropdown, replace the copy in Applications and launch it from there. On the first launch after each installation, the ad hoc Direct release attempts to reset this app's Accessibility and Screen Recording permissions. Allow Accessibility again. Use “Show live icons” to enable optional Screen Recording. Ordinary restarts keep your grants. Saved icons and shortcuts stay intact.
 
 ## Hidden Bar
 Hidden Bar lets you hide menu bar items to give your Mac a cleaner look.

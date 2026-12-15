@@ -64,12 +64,17 @@ final class PaletteRevealSession {
         var menuCap: TimeInterval = 600
         /// The engine must answer an allow within this.
         var liftCap: TimeInterval = 5
-        /// Optional ceiling for a dropdown reveal, measured from the click.
+        /// A short deadline bounds an unconfirmed open, never a visible menu.
         var sessionCap: TimeInterval?
+        /// Only the dropdown compares windows against a pre-press snapshot.
+        var watchDuringPress = false
+
+        static let dropdown = Timing(liftSettle: 0.12, panelGrace: 1.2, panelCap: 6,
+                                     sessionCap: 3.5, watchDuringPress: true)
     }
 
     private enum Phase {
-        case idle, lifting, pressing, watching
+        case idle, lifting, settling, pressing, confirming, watching
     }
 
     private let timing: Timing
@@ -84,7 +89,6 @@ final class PaletteRevealSession {
     private var phase = Phase.idle
     private var session = 0
     private var bundle = ""
-    private var startedAt: TimeInterval = 0
     private var liftedAt: TimeInterval = 0
     private var pressedAt: TimeInterval = 0
     // Hidden Bar changed the restriction for this open, and the user has not
@@ -127,7 +131,6 @@ final class PaletteRevealSession {
         let id = session
         bundle = newBundle
         completion = newCompletion
-        startedAt = now()
         liftedRestriction = false
         menuSeen = false
         activeSeen = false
@@ -135,6 +138,14 @@ final class PaletteRevealSession {
         if let cap = timing.sessionCap {
             after(cap) { [weak self] in
                 guard let self, id == self.session, self.isActive else { return }
+                // Only a started press has a valid window snapshot. Recheck at
+                // the deadline in case the menu appeared between two polls.
+                if self.menuSeen || self.activeSeen { return }
+                if self.timing.watchDuringPress, self.phase != .lifting, self.phase != .settling,
+                   self.menuIsOpen(self.bundle) {
+                    self.menuAppeared()
+                    return
+                }
                 self.end(.unavailable, "sessionCap")
             }
         }
@@ -159,13 +170,13 @@ final class PaletteRevealSession {
                 self.end(.sensitive, "sensitive")
             case .lifted:
                 self.liftedRestriction = true
-                self.phase = .pressing
+                self.phase = .settling
                 self.liftedAt = self.now()
-                self.after(self.timing.liftSettle) { [weak self] in self?.pressIcon(id) }
+                self.after(self.timing.liftSettle) { [weak self] in self?.beginPress(id) }
             case .alreadyShown:
-                self.phase = .pressing
+                self.phase = .settling
                 self.liftedAt = self.now()
-                self.pressIcon(id)
+                self.beginPress(id)
             }
         }
     }
@@ -180,6 +191,16 @@ final class PaletteRevealSession {
         liftedRestriction = false
     }
 
+    private func beginPress(_ id: Int) {
+        guard id == session, phase == .settling else { return }
+        phase = .pressing
+        pressedAt = now()
+        pressIcon(id)
+        // The dropdown captures its baseline synchronously before AXPress.
+        // AXPress itself can block until the user dismisses the menu.
+        if timing.watchDuringPress { poll(id) }
+    }
+
     private func pressIcon(_ id: Int) {
         guard id == session, phase == .pressing else { return }
         press(bundle) { [weak self] outcome in
@@ -189,27 +210,41 @@ final class PaletteRevealSession {
                 self.phase = .watching
                 self.pressedAt = self.now()
                 self.finishCompletion(.opened)
-                self.poll(id)
+                if !self.timing.watchDuringPress { self.poll(id) }
             case .noItem:
                 guard self.now() - self.liftedAt < self.timing.itemTimeout else { return self.end(.noItem, "noItem") }
                 self.after(self.timing.pollInterval) { [weak self] in self?.pressIcon(id) }
             case .noPress:
-                self.end(.noPress, "noPress")
+                // AXPress can time out while the target is tracking its menu.
+                // Only the dropdown can distinguish a new window from an old overlay.
+                guard self.timing.watchDuringPress else { return self.end(.noPress, "noPress") }
+                self.phase = .confirming
+                self.pressedAt = self.now()
             }
         }
     }
 
+    private func menuAppeared() {
+        menuSeen = true
+        phase = .watching
+        finishCompletion(.opened)
+    }
+
     private func poll(_ id: Int) {
-        guard id == session, phase == .watching else { return }
+        guard id == session, isActive else { return }
         let elapsed = now() - pressedAt
         if menuIsOpen(bundle) {
-            menuSeen = true
+            if !menuSeen {
+                menuAppeared()
+                guard id == session, isActive else { return }
+            }
         } else if menuSeen {
             return end(.opened, "menuClosed")
         }
         if menuSeen {
             if elapsed >= timing.menuCap { return end(.opened, "menuCap") }
-        } else if elapsed >= timing.menuAppearTimeout {
+        } else if phase != .pressing && elapsed >= timing.menuAppearTimeout {
+            if phase == .confirming { return end(.noPress, "noPress") }
             // A panel, not a menu: it lasts while the app keeps focus.
             if appIsActive(bundle) {
                 activeSeen = true

@@ -1338,16 +1338,9 @@ extension StatusBarController {
     }
 
     fileprivate func makeDropdownReveal() -> PaletteRevealSession {
-        var timing = PaletteRevealSession.Timing()
-        timing.liftSettle = 0.12
-        timing.sessionCap = 3.5
-        // Menus that never take focus are put back quickly. A real new menu
-        // window is followed until it closes.
-        timing.panelGrace = 1.2
-        timing.panelCap = 6
         let menus = DropdownMenuBaseline()
         return PaletteRevealSession(
-            timing: timing,
+            timing: .dropdown,
             now: { ProcessInfo.processInfo.systemUptime },
             after: { delay, step in DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: step) },
             allow: { [weak self] bundle, done in
@@ -1356,19 +1349,7 @@ extension StatusBarController {
             },
             press: { bundle, done in
                 menus.capture(bundle)
-                // Accessibility press can block until a menu closes, which would
-                // leave the icon on the bar. Give up waiting and re-hide on our own.
-                var finished = false
-                PaletteItemPresser.press(bundle: bundle) { result in
-                    guard !finished else { return }
-                    finished = true
-                    done(result)
-                }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                    guard !finished else { return }
-                    finished = true
-                    done(.pressed)
-                }
+                PaletteItemPresser.press(bundle: bundle, completion: done)
             },
             menuIsOpen: { menus.openedSinceCapture($0) },
             appIsActive: { PaletteItemPresser.isActive(bundle: $0) },
