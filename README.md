@@ -36,7 +36,7 @@
 
 ### 覆盖安装与权限
 
-退出 Hidden Bar Dropdown，将新版放入「应用程序」并替换旧版，再从那里启动。这个分支使用临时签名，无需付费开发者账号。Direct 发布版会在每次安装后的首次启动时，尝试重置本应用的**辅助功能**和**屏幕录制**权限。普通重启保留授权，隐藏列表和快捷键不受影响。
+退出 Hidden Bar Dropdown，将新版放入「应用程序」并替换旧版，再从那里启动。这个分支使用临时签名，无需付费开发者账号。Direct 发布版仅在 Bundle ID 或代码签名（CDHash、团队标识、签名标识）变化时，才会在首次启动时尝试重置本应用的**辅助功能**和**屏幕录制**权限。用同一份已签名构建再次覆盖安装，或普通重启，都会保留授权。隐藏列表和快捷键不受影响。
 
 请重新允许辅助功能。需要真实菜单栏图标时，再点「显示真实图标」允许屏幕录制。若系统要求重启应用，按提示操作。[查看重置范围与故障处理](docs/dropdown-permissions.md)。
 
@@ -57,7 +57,7 @@ Two permissions, each explained when you need it:
 
 ### Permissions after installing an update
 
-Quit Hidden Bar Dropdown, replace the copy in Applications and launch it from there. On the first launch after each installation, the ad hoc Direct release attempts to reset this app's Accessibility and Screen Recording permissions. Allow Accessibility again. Use “Show live icons” to enable optional Screen Recording. Ordinary restarts keep your grants. Saved icons and shortcuts stay intact.
+Quit Hidden Bar Dropdown, replace the copy in Applications and launch it from there. The ad hoc Direct release resets this app's Accessibility and Screen Recording permissions only when the Bundle ID or code signature (CDHash, team, signing identifier) changed. Replacing the app with another copy of the same signed build keeps the existing grants. Allow Accessibility again only after such a reset. Use “Show live icons” to enable optional Screen Recording. Ordinary restarts keep your grants. Saved icons and shortcuts stay intact.
 
 ## Hidden Bar
 Hidden Bar lets you hide menu bar items to give your Mac a cleaner look.

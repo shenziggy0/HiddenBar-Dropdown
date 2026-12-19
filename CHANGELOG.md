@@ -6,7 +6,7 @@
 - Brazilian Portuguese (pt-BR) translation: every string, the app menu, and the Settings › General › "App language" list, where it shows as "português (Brasil)".
 
 ### Fixed
-- permissions: reset Accessibility and Screen Recording for Hidden Bar Dropdown once on first launch after installing or replacing the direct release in Applications.
+- permissions: reset Accessibility and Screen Recording for Hidden Bar Dropdown only when the Bundle ID or code signature (CDHash, team, signing identifier) changes. Replacing the Direct release with another copy of the same signed build keeps the existing grants.
 - dropdown: keep the selected app's menu open past the 3.5 second timeout, even when the Accessibility press blocks or reports a failure while the menu is visible.
 - dropdown: scroll long icon rows within the active display and ignore expired clicks or restore timers when another icon is opened.
 - dropdown: remove icons from the dropdown and the Menu bar icons list when their apps quit, and restore them with their saved Hide settings when the apps restart.
