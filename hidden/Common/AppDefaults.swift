@@ -6,6 +6,9 @@
 //
 
 import Foundation
+#if canImport(Security)
+import Security
+#endif
 
 /// The one place the app reads its preferences store and decides whether this
 /// process may touch the real install.
@@ -57,37 +60,96 @@ enum AppDefaults {
     }
 }
 
-/// Finder can replace an app with another copy of the same build. The file
-/// number changes on replacement but survives relaunches and a rename.
-enum InstallationPermissionReset {
-    private static let dropdownID = "com.shenziggy0.hiddenbar-dropdown"
-    private static let key = "dropdownPermissionResetInstallation"
+/// Bundle ID plus the code-signing fields TCC uses to keep a grant. A copy of
+/// the same signed build keeps these values; a new signature or identifier
+/// does not.
+struct CodeSigningIdentity: Equatable {
+    var bundleID: String
+    var cdhash: String
+    var teamID: String
+    var signingIdentifier: String
 
-    static func commandsForLaunch(bundleID: String?, version: String, build: String,
-                                  executable: URL?, installed: Bool, underXCTest: Bool,
+    /// Stable preference value. Fields are joined with a unit separator so a
+    /// later parse can recover each part.
+    var recordedValue: String {
+        [bundleID, cdhash.lowercased(), teamID, signingIdentifier].joined(separator: "\u{1e}")
+    }
+
+    static func parse(_ recorded: String) -> CodeSigningIdentity? {
+        let parts = recorded.split(separator: "\u{1e}", omittingEmptySubsequences: false).map(String.init)
+        guard parts.count == 4, !parts[0].isEmpty, !parts[1].isEmpty else { return nil }
+        return CodeSigningIdentity(bundleID: parts[0], cdhash: parts[1], teamID: parts[2], signingIdentifier: parts[3])
+    }
+
+    /// Reset when there is no previous record, or when Bundle ID, CDHash, team
+    /// or signing identifier differs. Version, build, inode and timestamps are
+    /// ignored.
+    func requiresReset(comparedTo previous: CodeSigningIdentity?) -> Bool {
+        guard let previous else { return true }
+        return bundleID != previous.bundleID
+            || cdhash.lowercased() != previous.cdhash.lowercased()
+            || teamID != previous.teamID
+            || signingIdentifier != previous.signingIdentifier
+    }
+}
+
+/// Reset Accessibility and Screen Recording only when this Direct install's
+/// Bundle ID or code signature changed. Replacing the app with another copy of
+/// the same signed build keeps the existing grants.
+enum InstallationPermissionReset {
+    static let dropdownID = "com.shenziggy0.hiddenbar-dropdown"
+    static let key = "dropdownPermissionResetInstallation"
+
+    static func commandsForLaunch(bundleID: String?, identity: CodeSigningIdentity?,
+                                  installed: Bool, underXCTest: Bool,
                                   defaults: UserDefaults) -> [[String]] {
-        guard installed, !underXCTest, bundleID == dropdownID, let executable,
-              let attributes = try? FileManager.default.attributesOfItem(atPath: executable.path),
-              let number = attributes[.systemFileNumber] as? NSNumber,
-              let modified = attributes[.modificationDate] as? Date else { return [] }
-        let installation = "\(version)/\(build)/\(number)/\(modified.timeIntervalSinceReferenceDate.bitPattern)"
-        guard defaults.string(forKey: key) != installation else { return [] }
+        guard installed, !underXCTest, bundleID == dropdownID,
+              let identity, identity.bundleID == bundleID else { return [] }
+        let previous = defaults.string(forKey: key).flatMap(CodeSigningIdentity.parse)
+        guard identity.requiresReset(comparedTo: previous) else { return [] }
 
         // Record the attempt before revocation. Even if macOS requires a
         // relaunch, never clear a permission the user just granted on restart.
-        defaults.set(installation, forKey: key)
+        defaults.set(identity.recordedValue, forKey: key)
         return [["reset", "Accessibility", dropdownID], ["reset", "ScreenCapture", dropdownID]]
+    }
+
+    /// Reads CDHash, team and signing identifier from a signed bundle or
+    /// executable. Returns nil when the signature cannot be read.
+    static func signingIdentity(bundleID: String, codeURL: URL) -> CodeSigningIdentity? {
+        #if canImport(Security)
+        var staticCode: SecStaticCode?
+        guard SecStaticCodeCreateWithPath(codeURL as CFURL, SecCSFlags(), &staticCode) == errSecSuccess,
+              let staticCode else { return nil }
+        var info: CFDictionary?
+        let flags = SecCSFlags(rawValue: SecCSFlags.RawValue(kSecCSSigningInformation))
+        guard SecCodeCopySigningInformation(staticCode, flags, &info) == errSecSuccess,
+              let dict = info as? [String: Any],
+              let hash = dict[kSecCodeInfoUnique as String] as? Data, !hash.isEmpty else { return nil }
+        let cdhash = hash.map { String(format: "%02x", $0) }.joined()
+        let teamID = dict[kSecCodeInfoTeamIdentifier as String] as? String ?? ""
+        let signingIdentifier = dict[kSecCodeInfoIdentifier as String] as? String ?? ""
+        return CodeSigningIdentity(bundleID: bundleID, cdhash: cdhash, teamID: teamID,
+                                   signingIdentifier: signingIdentifier)
+        #else
+        _ = bundleID
+        _ = codeURL
+        return nil
+        #endif
     }
 
     #if HIDDENBAR_NATIVE_VISIBILITY && !DEBUG
     static func prepareForLaunch(completion: @escaping () -> Void) {
         let app = Bundle.main
         let folders = FileManager.default.urls(for: .applicationDirectory, in: [.localDomainMask, .userDomainMask])
+        let bundleID = app.bundleIdentifier
+        let identity = bundleID.flatMap { id in
+            signingIdentity(bundleID: id, codeURL: app.bundleURL)
+                ?? app.executableURL.flatMap { signingIdentity(bundleID: id, codeURL: $0) }
+        }
         let commands = commandsForLaunch(
-            bundleID: app.bundleIdentifier,
-            version: app.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "",
-            build: app.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "",
-            executable: app.executableURL,
+            bundleID: bundleID,
+            identity: identity,
             installed: NativeVisibilityEngine.isInApplicationsFolder(app.bundleURL, applicationFolders: folders),
             underXCTest: AppDefaults.isRunningUnderXCTest, defaults: AppDefaults.store)
         guard !commands.isEmpty else { return completion() }
