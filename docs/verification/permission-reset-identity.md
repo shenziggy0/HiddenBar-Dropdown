@@ -75,6 +75,32 @@ Executed 14 tests, with 0 failures (0 unexpected)
 Verdict: PASS
 ```
 
+## Repository checks
+
+```text
+Command: CHECK_PR_TITLE='fix(permissions): reset only when signing identity changes' CHECK_PR_BODY='no-board-row: audit asked to stop resetting grants on every overwrite install' bash scripts/check.sh
+Exit: 0
+Output:
+== owners (CI-05)
+owners: 49 paths, all have a row
+== secret scan (BLD-06)
+secret-scan: 551 tracked files, no secret found
+== tenant leak (BLD-06)
+check-no-tenant-leak: PASS (543 tracked files, 0 leaks)
+== PR shape (PLAN-04, VER-02 to VER-05, MRG-02, REL-01, BLD-02)
+ok    title is a conventional commit subject
+ok    proof: docs/verification/permission-reset-identity.md has Exit, Output, Verdict: RED and a negative control
+ok    board: no-board-row line with a reason
+ok    dashes: none in added lines
+ok    shellcheck: no shell script changed
+ok    evidence: the body links no evidence branch
+ok    changelog: CHANGELOG.md adds tagged Unreleased entries
+ok    mirror: neither AGENTS.md nor TEAM-WORKFLOW.md changed
+pr-shape: 0 failed
+check: all clear
+Verdict: PASS
+```
+
 ## Not proven
 
 Linux cannot run the Xcode schemes, AppKit, Security.framework signing reads, or macOS privacy resets. On macOS, install a Direct build in Applications, grant both permissions, quit, replace the app with another copy of the same signed build, and confirm both grants still work. Then replace it with a build whose CDHash changed and confirm only this app's Accessibility and Screen Recording grants need reauthorization. Saved Hide choices and hotkeys should survive both replacements.
