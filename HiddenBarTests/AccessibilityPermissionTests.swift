@@ -111,26 +111,79 @@ final class AccessibilityPermissionTests: XCTestCase {
     }
 }
 
+/// Pure identity comparison. No signing APIs and no tccutil.
+final class CodeSigningIdentityTests: XCTestCase {
+    private let base = CodeSigningIdentity(
+        bundleID: "com.shenziggy0.hiddenbar-dropdown",
+        cdhash: "aabbccdd",
+        teamID: "TEAM123",
+        signingIdentifier: "com.shenziggy0.hiddenbar-dropdown")
+
+    func test_recordedValueRoundTrips() {
+        XCTAssertEqual(CodeSigningIdentity.parse(base.recordedValue), base)
+        XCTAssertNil(CodeSigningIdentity.parse("1.0/1/42/0"))
+        XCTAssertNil(CodeSigningIdentity.parse(""))
+    }
+
+    func test_missingPreviousRecordRequiresReset() {
+        XCTAssertTrue(base.requiresReset(comparedTo: nil))
+    }
+
+    func test_sameIdentityDoesNotRequireReset() {
+        XCTAssertFalse(base.requiresReset(comparedTo: base))
+        var sameHashDifferentCase = base
+        sameHashDifferentCase.cdhash = "AABBCCDD"
+        XCTAssertFalse(sameHashDifferentCase.requiresReset(comparedTo: base))
+    }
+
+    func test_bundleIDChangeRequiresReset() {
+        var changed = base
+        changed.bundleID = "com.example.other"
+        XCTAssertTrue(changed.requiresReset(comparedTo: base))
+    }
+
+    func test_cdhashChangeRequiresReset() {
+        var changed = base
+        changed.cdhash = "11223344"
+        XCTAssertTrue(changed.requiresReset(comparedTo: base))
+    }
+
+    func test_teamIDChangeRequiresReset() {
+        var changed = base
+        changed.teamID = "OTHERTEAM"
+        XCTAssertTrue(changed.requiresReset(comparedTo: base))
+        var emptied = base
+        emptied.teamID = ""
+        XCTAssertTrue(emptied.requiresReset(comparedTo: base))
+    }
+
+    func test_signingIdentifierChangeRequiresReset() {
+        var changed = base
+        changed.signingIdentifier = "com.example.other"
+        XCTAssertTrue(changed.requiresReset(comparedTo: base))
+    }
+}
+
 /// Only exercise the launch decision. No test runs tccutil.
 final class InstallationPermissionResetTests: XCTestCase {
     private let suite = "test.dropdown.install." + UUID().uuidString
     private lazy var defaults = UserDefaults(suiteName: suite)!
     private let id = "com.shenziggy0.hiddenbar-dropdown"
-    private let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-
-    override func setUpWithError() throws {
-        try Data("app".utf8).write(to: file)
-    }
+    private let identity = CodeSigningIdentity(
+        bundleID: "com.shenziggy0.hiddenbar-dropdown",
+        cdhash: "aabbccdd",
+        teamID: "",
+        signingIdentifier: "com.shenziggy0.hiddenbar-dropdown")
 
     override func tearDownWithError() throws {
         defaults.removePersistentDomain(forName: suite)
-        try FileManager.default.removeItem(at: file)
     }
 
-    private func launch(bundle: String = "com.shenziggy0.hiddenbar-dropdown", version: String = "1.0",
-                        build: String = "1", installed: Bool = true, testing: Bool = false) -> [[String]] {
+    private func launch(bundle: String = "com.shenziggy0.hiddenbar-dropdown",
+                        identity: CodeSigningIdentity? = nil,
+                        installed: Bool = true, testing: Bool = false) -> [[String]] {
         InstallationPermissionReset.commandsForLaunch(
-            bundleID: bundle, version: version, build: build, executable: file,
+            bundleID: bundle, identity: identity ?? self.identity,
             installed: installed, underXCTest: testing, defaults: defaults)
     }
 
@@ -138,24 +191,49 @@ final class InstallationPermissionResetTests: XCTestCase {
         defaults.set(["example.app"], forKey: "savedIcons")
         XCTAssertEqual(launch(), [["reset", "Accessibility", id], ["reset", "ScreenCapture", id]])
         XCTAssertEqual(launch(), [])
+        XCTAssertEqual(defaults.string(forKey: InstallationPermissionReset.key), identity.recordedValue)
         XCTAssertEqual(defaults.stringArray(forKey: "savedIcons"), ["example.app"])
     }
 
-    func test_sameBuildReplacedAtSamePath() throws {
+    func test_sameSignatureReplacementDoesNotReset() {
         XCTAssertEqual(launch().count, 2)
-        let date = try XCTUnwrap(FileManager.default.attributesOfItem(atPath: file.path)[.modificationDate] as? Date)
-        try Data("app".utf8).write(to: file, options: .atomic)
-        try FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: file.path)
-        XCTAssertEqual(launch().count, 2)
+        XCTAssertTrue(launch().isEmpty)
         XCTAssertTrue(launch().isEmpty)
     }
 
-    func test_versionAndBuildChanges() {
+    func test_cdhashChangeResetsOnce() {
         XCTAssertEqual(launch().count, 2)
-        XCTAssertEqual(launch(build: "2").count, 2)
-        XCTAssertTrue(launch(build: "2").isEmpty)
-        XCTAssertEqual(launch(version: "1.1", build: "2").count, 2)
-        XCTAssertTrue(launch(version: "1.1", build: "2").isEmpty)
+        var next = identity
+        next.cdhash = "11223344"
+        XCTAssertEqual(launch(identity: next).count, 2)
+        XCTAssertTrue(launch(identity: next).isEmpty)
+    }
+
+    func test_teamAndSigningIdentifierChangesReset() {
+        XCTAssertEqual(launch().count, 2)
+        var teamChanged = identity
+        teamChanged.teamID = "TEAM123"
+        XCTAssertEqual(launch(identity: teamChanged).count, 2)
+        XCTAssertTrue(launch(identity: teamChanged).isEmpty)
+
+        var identifierChanged = teamChanged
+        identifierChanged.signingIdentifier = "com.example.renamed"
+        XCTAssertEqual(launch(identity: identifierChanged).count, 2)
+        XCTAssertTrue(launch(identity: identifierChanged).isEmpty)
+    }
+
+    func test_legacyInstallationRecordResetsOnceThenTracksSignature() {
+        defaults.set("1.0/1/42/0", forKey: InstallationPermissionReset.key)
+        XCTAssertEqual(launch().count, 2)
+        XCTAssertEqual(defaults.string(forKey: InstallationPermissionReset.key), identity.recordedValue)
+        XCTAssertTrue(launch().isEmpty)
+    }
+
+    func test_unreadableSignatureDoesNotReset() {
+        XCTAssertTrue(InstallationPermissionReset.commandsForLaunch(
+            bundleID: id, identity: nil, installed: true, underXCTest: false, defaults: defaults).isEmpty)
+        XCTAssertNil(defaults.string(forKey: InstallationPermissionReset.key))
+        XCTAssertEqual(launch().count, 2)
     }
 
     func test_otherBundlesUninstalledCopiesAndTestHostsNeverReset() {
@@ -163,6 +241,9 @@ final class InstallationPermissionResetTests: XCTestCase {
         XCTAssertTrue(launch(bundle: "").isEmpty)
         XCTAssertTrue(launch(installed: false).isEmpty)
         XCTAssertTrue(launch(testing: true).isEmpty)
+        var mismatched = identity
+        mismatched.bundleID = "com.dwarvesv.minimalbar"
+        XCTAssertTrue(launch(identity: mismatched).isEmpty)
         XCTAssertEqual(launch().count, 2)
     }
 }
