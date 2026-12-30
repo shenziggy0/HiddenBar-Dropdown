@@ -23,6 +23,21 @@
 - status-bar: the menu of the separator and of a right-click on the arrow opens in full under the menu bar. With "Automatically hide and show the menu bar" on, it used to open at the top edge of the screen with a scroll caret and its first items cut off ([#619](https://github.com/consolelabs/hidden/issues/619)).
 - notch: "Show Notch Items" lists the icons macOS left out for the notch, and only those. With the bar collapsed it used to mark every icon Hidden Bar had hidden itself as "Hidden Behind Notch", and choosing one opened its menu off screen; it now expands the bar first and lists as soon as the icons stop moving, within one second. An icon macOS did not draw just right of the notch used to be listed as visible; Hidden Bar now asks the window server what is drawn. The rows are plain: the warning mark, the bold text and the faded icon made rows that work look like errors. Icons that are visible are no longer listed.
 
+## [1.2.0-dropdown] (2026-12-30)
+
+### 新增
+- 下拉条：新增图标悬停高亮、键盘左右方向键与回车/空格导航、右键「移回菜单栏」，以及空状态下的「打开设置…」快捷入口。
+- 权限：下拉条中的可选「屏幕录制」提示横幅支持忽略，同时在「设置 > 通用 > 隐私与权限」新增屏幕录制状态与重新开启入口。
+- 界面：按 Apple Editorial 风格统一优化设置窗口与下拉条的浅/深色表面、文字层级、分隔线、16 pt 卡片圆角与减弱动态效果兼容的过渡动效。
+
+### 修复
+- 设置：修复在「图标」页或「通用 > 菜单栏图标」切换应用可见性后列表跳回顶部的问题（改为原位更新并保留滚动位置），并实现两处列表双向同步。
+- 下拉条：修复普通点击忽略「始终隐藏」分组、演示模式下仍暴露敏感应用图标与名称、菜单栏向上滚动无法关闭下拉条、图标按 Bundle ID 排序、深浅色外观切换后缓存图标看不清，以及点击失败提示文案误导的问题。
+- 关于：无更新源时隐藏失效的自动检查更新开关，「检查更新…」改为打开本分支 GitHub Releases；修正关于页与 README 中的链接指向 `shenziggy0/HiddenBar-Dropdown`。
+
+### 许可
+- license: 新增且可单独授权的下拉条交互增强、列表防跳顶原位更新与双向同步逻辑及对应测试自 v1.2.0-dropdown 起适用 LICENSE-DROPDOWN。上游 MIT 许可、第三方许可和旧版本授权不变。
+
 ## [1.1.1-dropdown] (2026-12-20)
 
 ### 修复
