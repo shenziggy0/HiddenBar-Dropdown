@@ -115,8 +115,17 @@ final class SettingsWindowTests: XCTestCase {
     // Then the stored value flips and flips back, under the same key as before
     func test_everyOldSwitch_stillWritesItsKey() {
         let views = allViews(PreferencesWindowController(context: fullContext()))
+        let hasFeed: Bool = {
+            #if HIDDENBAR_SPARKLE
+            return UpdateController.hasUpdateFeed
+            #else
+            return false
+            #endif
+        }()
         // The notch switch does not exist on macOS 27; its own test covers it.
-        for key in Self.legacyBoolKeys where key != UserDefaults.Key.notchOverflowEnabled {
+        // Without a Sparkle update feed, the auto-check switch is intentionally hidden.
+        for key in Self.legacyBoolKeys where key != UserDefaults.Key.notchOverflowEnabled
+            && (hasFeed || key != "SUEnableAutomaticChecks") {
             guard let toggle = control(key, in: views) else {
                 XCTFail("no control writes \(key) any more")
                 continue
