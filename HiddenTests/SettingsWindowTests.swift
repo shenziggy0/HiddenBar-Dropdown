@@ -770,31 +770,93 @@ final class SettingsWindowTests: XCTestCase {
         _ = legacy.view
         XCTAssertEqual(legacy.preview.boundary, .separator)
     }
+
+    // Given a long Icons list scrolled away from the top
+    // When the user changes a row's visibility section
+    // Then the row updates in place and the scroll position does not jump back to the top
+    func test_menuBarApps_changingSectionPreservesScrollPosition() throws {
+        let bundles = (0..<30).map { String(format: "com.test.app%02d", $0) }
+        let store = FakeAppsStore(bundles: bundles, running: Set(bundles))
+        let pane = MenuBarAppsSettingsViewController(context: fullContext(), store: store)
+        let host = NSView(frame: NSRect(x: 0, y: 0, width: 640, height: 900))
+        host.addSubview(pane.view)
+        pane.view.frame = host.bounds
+        host.layoutSubtreeIfNeeded()
+
+        let scroll = try XCTUnwrap(Self.subviews(of: pane.view).compactMap { $0 as? NSScrollView }.first)
+        scroll.layoutSubtreeIfNeeded()
+        scroll.contentView.scroll(to: NSPoint(x: 0, y: 200))
+        scroll.reflectScrolledClipView(scroll.contentView)
+        XCTAssertEqual(scroll.contentView.bounds.origin.y, 200, accuracy: 1)
+
+        let target = "com.test.app25"
+        let popup = try XCTUnwrap(control(MenuBarAppsSettingsViewController.popupIdentifier(for: target),
+                                          in: Self.subviews(of: pane.view)) as? NSPopUpButton)
+        popup.selectItem(withTag: MenuBarSection.hidden.rawValue)
+        _ = popup.target?.perform(popup.action, with: popup)
+        host.layoutSubtreeIfNeeded()
+
+        XCTAssertEqual(store.sections[target], .hidden)
+        XCTAssertEqual(scroll.contentView.bounds.origin.y, 200, accuracy: 1,
+                       "changing a row's visibility must not jump the scroll position back to the top")
+    }
+
+    // Given apps in hidden and always-hidden sections
+    // When querying effectivelyHiddenBundles and syncing from pinned sections
+    // Then always-hidden apps are excluded unless requested and clearing to visible syncs saved choices
+    func test_hiddenIconChoices_respectsAlwaysHiddenAndSyncs() {
+        let running: Set<String> = ["com.test.hidden", "com.test.always"]
+        let pinned = UserDefaultsPinnedSections()
+        PinnedSectionEdits.set(.hidden, for: "com.test.hidden", in: pinned)
+        PinnedSectionEdits.set(.alwaysHidden, for: "com.test.always", in: pinned)
+        HiddenIconChoices.set(hidden: true, bundle: "com.test.hidden", title: "", name: "HiddenApp")
+
+        let normal = HiddenIconChoices.effectivelyHiddenBundles(includeAlwaysHidden: false, running: running)
+        XCTAssertTrue(normal.contains("com.test.hidden"))
+        XCTAssertFalse(normal.contains("com.test.always"))
+
+        let withAlways = HiddenIconChoices.effectivelyHiddenBundles(includeAlwaysHidden: true, running: running)
+        XCTAssertTrue(withAlways.contains("com.test.hidden"))
+        XCTAssertTrue(withAlways.contains("com.test.always"))
+
+        HiddenIconChoices.syncFromPinnedSection(bundle: "com.test.hidden", hidden: false)
+        PinnedSectionEdits.set(.visible, for: "com.test.hidden", in: pinned)
+        XCTAssertFalse(HiddenIconChoices.hiddenBundles().contains("com.test.hidden"))
+        XCTAssertFalse(HiddenIconChoices.effectivelyHiddenBundles(includeAlwaysHidden: true, running: running).contains("com.test.hidden"))
+    }
 }
 
 /// A store with fixed apps and a running set the test can change.
 private final class FakeAppsStore: MenuBarAppsStore {
     let bundles: [String]
     var running: Set<String>
+    var sections: [String: MenuBarSection]
     private(set) var runningReads = 0
     private(set) var removed: [String] = []
 
     init(bundles: [String], running: Set<String>) {
         self.bundles = bundles
         self.running = running
+        self.sections = Dictionary(uniqueKeysWithValues: bundles.map { ($0, MenuBarSection.visible) })
     }
 
     var isEnabled: Bool { true }
     func entries() -> [PinnedSectionsList.Entry] {
-        PinnedSectionsList.entries(table: Dictionary(uniqueKeysWithValues: bundles.map { ($0, MenuBarSection.visible) }), name: { $0 })
+        PinnedSectionsList.entries(table: sections, name: { $0 })
     }
     var captions: [String: String] = [:]
     func identity(for bundle: String) -> MenuBarAppIdentity.Resolved { .init(name: bundle, icon: .generic, caption: captions[bundle]) }
     func icon(for bundle: String) -> NSImage { NSImage() }
     func runningBundles() -> Set<String> { runningReads += 1; return running }
-    func set(_ section: MenuBarSection, for bundle: String) {}
+    func set(_ section: MenuBarSection, for bundle: String) {
+        sections[bundle] = section
+        NotificationCenter.default.post(name: .pinnedSectionsChanged, object: nil)
+    }
     func setIgnoresDrags(_ ignores: Bool, for bundle: String) {}
-    func resetAllToVisible() {}
+    func resetAllToVisible() {
+        for bundle in bundles { sections[bundle] = .visible }
+        NotificationCenter.default.post(name: .pinnedSectionsChanged, object: nil)
+    }
     func remove(_ bundle: String) { removed.append(bundle) }
     func enable() {}
 }

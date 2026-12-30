@@ -344,3 +344,15 @@
 "Hidden Bar Dropdown needs Accessibility to press a hidden icon and open that app's menu." = "Hidden Bar Dropdown treba pristupačnost da pritisne skrivenu ikonu i otvori izbornik aplikacije.";
 "Show live icons" = "Prikaži stvarne ikone";
 "Allow Screen Recording to copy each hidden icon's picture into this strip. Until then you see the app icon. Nothing is recorded or sent. You may need to click the arrow again after allowing it." = "Snimanje zaslona kopira pravu sliku ikone u ovu traku. Do dopuštenja vidite ikonu aplikacije. Ništa se ne snima ni šalje. Nakon dopuštenja možda trebate opet kliknuti strelicu.";
+"Show in dropdown" = "Prikaži u padajućem izborniku";
+"Move back to menu bar" = "Vrati na traku izbornika";
+"Dismiss" = "Odbaci";
+"Expand in Menu Bar" = "Proširi u traci izbornika";
+"Turn on Hide in Settings, or Command-drag the arrow so hidden icons sit on its left." = "Uključite Sakrij u postavkama ili povucite strelicu uz Command tako da skrivene ikone budu s njene lijeve strane.";
+"Open Settings..." = "Otvori postavke...";
+"Hidden during Presentation mode." = "Skriveno tijekom načina prezentacije.";
+"Its icon does not answer Accessibility. Expand in the menu bar to click it directly." = "Ikona ne odgovara na Pristupačnost. Proširite traku izbornika da biste je kliknuli izravno.";
+"Upstream MIT license; see LICENSE-DROPDOWN for fork terms." = "Izvorna MIT licenca; pogledajte LICENSE-DROPDOWN za uvjete ovog forka.";
+"Applies when icons expand in the menu bar." = "Primjenjuje se kada se ikone prošire u traci izbornika.";
+"Screen Recording" = "Snimanje zaslona";
+"Optional. Copies real menu-bar icons into the dropdown strip. Nothing is recorded or sent." = "Neobavezno. Kopira stvarne ikone trake izbornika u padajuću traku. Ništa se ne snima niti šalje.";

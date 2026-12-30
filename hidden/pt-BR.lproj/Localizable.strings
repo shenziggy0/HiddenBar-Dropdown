@@ -343,3 +343,15 @@ Passos para ver os ícones sempre ocultos:
 "Hidden Bar Dropdown needs Accessibility to press a hidden icon and open that app's menu." = "O Hidden Bar Dropdown precisa de Acessibilidade para pressionar um ícone oculto e abrir o menu do app.";
 "Show live icons" = "Mostrar ícones reais";
 "Allow Screen Recording to copy each hidden icon's picture into this strip. Until then you see the app icon. Nothing is recorded or sent. You may need to click the arrow again after allowing it." = "A Gravação de Tela copia a imagem real de cada ícone para esta faixa. Até lá você vê o ícone do app. Nada é gravado ou enviado. Depois de permitir, talvez seja preciso clicar na seta de novo.";
+"Show in dropdown" = "Mostrar no menu suspenso";
+"Move back to menu bar" = "Voltar para a barra de menus";
+"Dismiss" = "Ignorar";
+"Expand in Menu Bar" = "Expandir na barra de menus";
+"Turn on Hide in Settings, or Command-drag the arrow so hidden icons sit on its left." = "Ative Ocultar em Ajustes ou arraste a seta com Command para deixar os ícones ocultos à esquerda dela.";
+"Open Settings..." = "Abrir Ajustes...";
+"Hidden during Presentation mode." = "Oculto durante o modo Apresentação.";
+"Its icon does not answer Accessibility. Expand in the menu bar to click it directly." = "O ícone não responde à Acessibilidade. Expanda na barra de menus para clicar diretamente.";
+"Upstream MIT license; see LICENSE-DROPDOWN for fork terms." = "Licença MIT original; veja LICENSE-DROPDOWN para os termos deste fork.";
+"Applies when icons expand in the menu bar." = "Aplica-se quando os ícones são expandidos na barra de menus.";
+"Screen Recording" = "Gravação de Tela";
+"Optional. Copies real menu-bar icons into the dropdown strip. Nothing is recorded or sent." = "Opcional. Copia os ícones reais da barra de menus para a faixa suspensa. Nada é gravado ou enviado.";

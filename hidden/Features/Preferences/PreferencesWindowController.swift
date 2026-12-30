@@ -115,6 +115,7 @@ class PreferencesWindowController: NSWindowController {
         window.isReleasedWhenClosed = false
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
+        window.backgroundColor = SettingsColors.windowBackground
         super.init(window: window)
 
         tabControl.segmentCount = tabs.count

@@ -346,3 +346,15 @@
 "Hidden Bar Dropdown needs Accessibility to press a hidden icon and open that app's menu." = "Hidden Bar Dropdown 需要辅助功能权限，才能点按隐藏图标并打开该应用自己的菜单。";
 "Show live icons" = "显示真实图标";
 "Allow Screen Recording to copy each hidden icon's picture into this strip. Until then you see the app icon. Nothing is recorded or sent. You may need to click the arrow again after allowing it." = "允许屏幕录制后，下拉条会显示菜单栏里的真实图标。在此之前显示的是各应用的图标。不会录制或发送任何内容。允许之后可能需要再点一次箭头。";
+"Show in dropdown" = "在下拉条中显示";
+"Move back to menu bar" = "移回菜单栏";
+"Dismiss" = "忽略";
+"Expand in Menu Bar" = "在菜单栏中展开";
+"Turn on Hide in Settings, or Command-drag the arrow so hidden icons sit on its left." = "可在设置中打开「隐藏」，或按住 Command 拖动箭头让需要隐藏的图标位于其左侧。";
+"Open Settings..." = "打开设置...";
+"Hidden during Presentation mode." = "演示模式下已隐藏该应用。";
+"Its icon does not answer Accessibility. Expand in the menu bar to click it directly." = "该图标不响应辅助功能。请在菜单栏中展开后再直接点击。";
+"Upstream MIT license; see LICENSE-DROPDOWN for fork terms." = "上游采用 MIT 许可；本分支条款见 LICENSE-DROPDOWN。";
+"Applies when icons expand in the menu bar." = "仅在菜单栏中展开图标时生效。";
+"Screen Recording" = "屏幕录制";
+"Optional. Copies real menu-bar icons into the dropdown strip. Nothing is recorded or sent." = "可选。将菜单栏真实图标复制到下拉条中，不会录制或发送任何内容。";

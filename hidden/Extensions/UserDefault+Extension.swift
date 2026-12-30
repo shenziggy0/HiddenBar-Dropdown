@@ -36,6 +36,8 @@ extension UserDefaults {
         static let rightClickAction = "rightClickAction"
         /// `dropdown` (default) or `inline`. See `ExpandPresentation`.
         static let expandPresentation = "expandPresentation"
+        /// True when the user dismissed the optional Screen Recording prompt in the dropdown strip.
+        static let dismissedScreenRecordingBanner = "dismissedScreenRecordingBanner"
         // Internal: not user-facing, so not in the App Store import whitelist.
         static let menuBarCatalogFirstSeen = "menuBarCatalogFirstSeen"
         static let arrivalsPending = "arrivalsPending"

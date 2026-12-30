@@ -345,3 +345,15 @@ Her zaman gizli simgeleri görüntüleme adımları:
 "Hidden Bar Dropdown needs Accessibility to press a hidden icon and open that app's menu." = "Hidden Bar Dropdown, gizli simgeye basıp uygulamanın menüsünü açmak için Erişilebilirlik ister.";
 "Show live icons" = "Canlı simgeleri göster";
 "Allow Screen Recording to copy each hidden icon's picture into this strip. Until then you see the app icon. Nothing is recorded or sent. You may need to click the arrow again after allowing it." = "Ekran Kaydı, her gizli simgenin resmini bu şeride kopyalar. İzin verene kadar uygulama simgesi görünür. Hiçbir şey kaydedilmez veya gönderilmez. İzinden sonra oka yeniden tıklamanız gerekebilir.";
+"Show in dropdown" = "Açılır listede göster";
+"Move back to menu bar" = "Menü çubuğuna geri taşı";
+"Dismiss" = "Kapat";
+"Expand in Menu Bar" = "Menü Çubuğunda Genişlet";
+"Turn on Hide in Settings, or Command-drag the arrow so hidden icons sit on its left." = "Ayarlar'da Gizle seçeneğini açın veya gizli simgelerin solunda kalması için Command tuşuyla oku sürükleyin.";
+"Open Settings..." = "Ayarları Aç...";
+"Hidden during Presentation mode." = "Sunum modunda gizlendi.";
+"Its icon does not answer Accessibility. Expand in the menu bar to click it directly." = "Simgesi Erişilebilirlik'e yanıt vermiyor. Doğrudan tıklamak için menü çubuğunda genişletin.";
+"Upstream MIT license; see LICENSE-DROPDOWN for fork terms." = "Üst kaynak MIT lisansı; bu çatalın koşulları için LICENSE-DROPDOWN dosyasına bakın.";
+"Applies when icons expand in the menu bar." = "Simgeler menü çubuğunda genişletildiğinde geçerlidir.";
+"Screen Recording" = "Ekran Kaydı";
+"Optional. Copies real menu-bar icons into the dropdown strip. Nothing is recorded or sent." = "İsteğe bağlı. Gerçek menü çubuğu simgelerini açılır şeride kopyalar. Hiçbir şey kaydedilmez veya gönderilmez.";

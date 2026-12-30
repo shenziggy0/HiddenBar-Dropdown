@@ -343,3 +343,15 @@ Steps to view always hidden icons:
 "Hidden Bar Dropdown needs Accessibility to press a hidden icon and open that app's menu." = "Hidden Bar Dropdown needs Accessibility to press a hidden icon and open that app's menu.";
 "Show live icons" = "Show live icons";
 "Allow Screen Recording to copy each hidden icon's picture into this strip. Until then you see the app icon. Nothing is recorded or sent. You may need to click the arrow again after allowing it." = "Allow Screen Recording to copy each hidden icon's picture into this strip. Until then you see the app icon. Nothing is recorded or sent. You may need to click the arrow again after allowing it.";
+"Show in dropdown" = "Show in dropdown";
+"Move back to menu bar" = "Move back to menu bar";
+"Dismiss" = "Dismiss";
+"Expand in Menu Bar" = "Expand in Menu Bar";
+"Turn on Hide in Settings, or Command-drag the arrow so hidden icons sit on its left." = "Turn on Hide in Settings, or Command-drag the arrow so hidden icons sit on its left.";
+"Open Settings..." = "Open Settings...";
+"Hidden during Presentation mode." = "Hidden during Presentation mode.";
+"Its icon does not answer Accessibility. Expand in the menu bar to click it directly." = "Its icon does not answer Accessibility. Expand in the menu bar to click it directly.";
+"Upstream MIT license; see LICENSE-DROPDOWN for fork terms." = "Upstream MIT license; see LICENSE-DROPDOWN for fork terms.";
+"Applies when icons expand in the menu bar." = "Applies when icons expand in the menu bar.";
+"Screen Recording" = "Screen Recording";
+"Optional. Copies real menu-bar icons into the dropdown strip. Nothing is recorded or sent." = "Optional. Copies real menu-bar icons into the dropdown strip. Nothing is recorded or sent.";

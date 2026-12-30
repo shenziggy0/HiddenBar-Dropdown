@@ -341,4 +341,15 @@ enum Preferences {
             NotificationCenter.default.post(Notification(name: .prefsChanged))
         }
     }
+
+    static var dismissedScreenRecordingBanner: Bool {
+        get {
+            AppDefaults.store.bool(forKey: UserDefaults.Key.dismissedScreenRecordingBanner)
+        }
+
+        set {
+            AppDefaults.store.set(newValue, forKey: UserDefaults.Key.dismissedScreenRecordingBanner)
+            NotificationCenter.default.post(Notification(name: .prefsChanged))
+        }
+    }
 }

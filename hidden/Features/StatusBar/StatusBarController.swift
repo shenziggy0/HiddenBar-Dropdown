@@ -72,8 +72,13 @@ class StatusBarController: MenuBarItemProvider {
                 self?.revealHiddenIcons()
             },
             hide: { [weak self] in
-                self?.menuBarEngine.userChangedBar()
-                self?.collapseMenuBar(userInitiated: true)
+                guard let self else { return }
+                if self.dropdown.isVisible {
+                    self.dropdown.close()
+                    return
+                }
+                self.menuBarEngine.userChangedBar()
+                self.collapseMenuBar(userInitiated: true)
             },
             hideOffMenuBar: { [weak self] in
                 guard let self = self, !self.defersCollapseApartFromPointer else { return }
@@ -1317,8 +1322,10 @@ extension StatusBarController {
     fileprivate func dropdownIcons(includeAlwaysHidden: Bool) -> [DropdownIcon] {
         // Everything hidden, not only the apps toggled in this version's list:
         // pinned sections, the last read, the Hide switch, and icons off screen.
-        let bundles = HiddenIconChoices.effectivelyHiddenBundles()
-        _ = includeAlwaysHidden
+        var bundles = HiddenIconChoices.effectivelyHiddenBundles(includeAlwaysHidden: includeAlwaysHidden)
+        if isPresenting {
+            bundles.subtract(Preferences.presentationSensitiveApps)
+        }
         #if HIDDENBAR_NATIVE_VISIBILITY
         var names: [String: String] = [:]
         for entry in MenuBarItemCatalog.shared.entries {
@@ -1330,8 +1337,26 @@ extension StatusBarController {
         for icon in MenuBarGlyphCapture.offscreenStatusIcons() where names[icon.bundleIdentifier] == nil {
             names[icon.bundleIdentifier] = icon.name
         }
-        let icons = bundles.sorted().map { bundle in
+        var originXByBundle: [String: CGFloat] = [:]
+        for item in MenuBarGlyphCapture.listedItems() {
+            if let existing = originXByBundle[item.bundleIdentifier] {
+                originXByBundle[item.bundleIdentifier] = min(existing, item.originX)
+            } else {
+                originXByBundle[item.bundleIdentifier] = item.originX
+            }
+        }
+        let unsorted = bundles.map { bundle in
             DropdownIcon(bundleIdentifier: bundle, name: names[bundle] ?? HiddenIconChoices.name(for: bundle) ?? bundle)
+        }
+        let icons = unsorted.sorted { lhs, rhs in
+            let lx = originXByBundle[lhs.bundleIdentifier] ?? MenuBarGlyphCapture.knownOriginX(for: lhs.bundleIdentifier)
+            let rx = originXByBundle[rhs.bundleIdentifier] ?? MenuBarGlyphCapture.knownOriginX(for: rhs.bundleIdentifier)
+            if let lx, let rx, abs(lx - rx) > 1 {
+                return lx < rx
+            }
+            let cmp = lhs.name.localizedCaseInsensitiveCompare(rhs.name)
+            if cmp != .orderedSame { return cmp == .orderedAscending }
+            return lhs.bundleIdentifier < rhs.bundleIdentifier
         }
         NSLog("Dropdown: \(icons.count) hidden icons: \(icons.map(\.name).joined(separator: ", "))")
         return icons
@@ -1371,6 +1396,14 @@ extension StatusBarController {
             openAccessibilitySettings: { AccessibilityPermission.openSystemSettings() },
             screenRecordingGranted: { ScreenRecordingPermission.isGranted },
             requestScreenRecording: { ScreenRecordingPermission.request() },
+            screenRecordingBannerDismissed: { Preferences.dismissedScreenRecordingBanner },
+            dismissScreenRecordingBanner: { Preferences.dismissedScreenRecordingBanner = true },
+            expandInMenuBar: { [weak self] in self?.showEverything() },
+            openSettings: { Util.showPrefWindow() },
+            unhide: { bundle in
+                HiddenIconChoices.syncFromPinnedSection(bundle: bundle, hidden: false)
+                HiddenIconEnforcer.apply(bundle: bundle, hidden: false)
+            },
             image: { MenuBarGlyphCapture.image(for: $0) },
             refreshImages: { done in MenuBarGlyphCapture.refresh(completion: done) },
             observeApps: { MenuBarAppChanges(refresh: $0) }))

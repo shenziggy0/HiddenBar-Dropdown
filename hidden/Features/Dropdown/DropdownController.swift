@@ -17,6 +17,11 @@ struct DropdownHost {
     var openAccessibilitySettings: () -> Void
     var screenRecordingGranted: () -> Bool
     var requestScreenRecording: () -> Void
+    var screenRecordingBannerDismissed: () -> Bool = { false }
+    var dismissScreenRecordingBanner: () -> Void = {}
+    var expandInMenuBar: () -> Void = {}
+    var openSettings: () -> Void = {}
+    var unhide: (_ bundle: String) -> Void = { _ in }
     var image: (_ bundle: String) -> NSImage
     var refreshImages: (_ done: @escaping () -> Void) -> Void
     /// Retain the returned observation for the lifetime of the open strip.
@@ -24,9 +29,12 @@ struct DropdownHost {
 }
 
 /// Borderless panel under the arrow. Escape, a click outside, and a second
-/// click on the arrow dismiss it. Clicking an icon opens that app's own menu.
+/// click on the arrow dismiss it. Left/Right arrows move focus and Return/Space
+/// opens the selected app's own menu.
 final class DropdownPanel: NSPanel {
     var onEscape: (() -> Void)?
+    var onMoveSelection: ((Int) -> Void)?
+    var onActivateSelection: (() -> Void)?
 
     init(content: NSView) {
         super.init(contentRect: NSRect(origin: .zero, size: content.fittingSize),
@@ -47,11 +55,128 @@ final class DropdownPanel: NSPanel {
     override func cancelOperation(_ sender: Any?) { onEscape?() }
 
     override func keyDown(with event: NSEvent) {
-        if event.keyCode == 53 {
+        switch event.keyCode {
+        case 53: // Escape
             onEscape?()
-            return
+        case 123: // Left arrow
+            onMoveSelection?(-1)
+        case 124: // Right arrow
+            onMoveSelection?(1)
+        case 36, 76, 49: // Return, Enter, Space
+            onActivateSelection?()
+        default:
+            super.keyDown(with: event)
         }
-        super.keyDown(with: event)
+    }
+}
+
+private enum DropdownStyle {
+    static let cornerRadius: CGFloat = 16
+    static let accent = NSColor(name: nil) { appearance in
+        appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+            ? NSColor(srgbRed: 0.161, green: 0.592, blue: 1.0, alpha: 1) // #2997FF
+            : NSColor(srgbRed: 0.0, green: 0.443, blue: 0.890, alpha: 1) // #0071E3
+    }
+    static let primaryInk = NSColor(name: nil) { appearance in
+        appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+            ? NSColor(srgbRed: 0.961, green: 0.961, blue: 0.969, alpha: 1) // #F5F5F7
+            : NSColor(srgbRed: 0.114, green: 0.114, blue: 0.122, alpha: 1) // #1D1D1F
+    }
+    static let secondaryInk = NSColor(name: nil) { appearance in
+        appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+            ? NSColor(srgbRed: 0.631, green: 0.631, blue: 0.651, alpha: 1)
+            : NSColor(srgbRed: 0.431, green: 0.431, blue: 0.451, alpha: 1) // #6E6E73
+    }
+    static let border = NSColor(name: nil) { appearance in
+        appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+            ? NSColor.white.withAlphaComponent(0.10)
+            : NSColor.black.withAlphaComponent(0.08)
+    }
+}
+
+/// Menu-bar icon button inside the dropdown strip with quiet hover/selection
+/// highlight and right-click option to move the app back to the menu bar.
+final class DropdownIconButton: NSButton {
+    var onUnhide: (() -> Void)?
+    var isKeyboardSelected = false { didSet { updateHighlight(animated: false) } }
+    private var isHovered = false { didSet { updateHighlight(animated: true) } }
+    private var tracking: NSTrackingArea?
+
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        wantsLayer = true
+        layer?.cornerRadius = 8
+        layer?.masksToBounds = true
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        if let tracking { removeTrackingArea(tracking) }
+        let area = NSTrackingArea(rect: bounds,
+                                  options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect],
+                                  owner: self, userInfo: nil)
+        addTrackingArea(area)
+        tracking = area
+    }
+
+    override func mouseEntered(with event: NSEvent) {
+        super.mouseEntered(with: event)
+        isHovered = true
+    }
+
+    override func mouseExited(with event: NSEvent) {
+        super.mouseExited(with: event)
+        isHovered = false
+    }
+
+    override func menu(for event: NSEvent) -> NSMenu? {
+        guard onUnhide != nil else { return nil }
+        let menu = NSMenu()
+        let item = NSMenuItem(title: "Move back to menu bar".localized, action: #selector(unhideClicked), keyEquivalent: "")
+        item.target = self
+        menu.addItem(item)
+        return menu
+    }
+
+    @objc private func unhideClicked() {
+        onUnhide?()
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        updateHighlight(animated: false)
+    }
+
+    private func updateHighlight(animated: Bool) {
+        guard let layer else { return }
+        let isDark = effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+        let fill: NSColor
+        if isKeyboardSelected {
+            fill = DropdownStyle.accent.withAlphaComponent(0.18)
+        } else if isHovered {
+            fill = isDark
+                ? NSColor.white.withAlphaComponent(0.12)
+                : NSColor.black.withAlphaComponent(0.06)
+        } else {
+            fill = .clear
+        }
+        let border = isKeyboardSelected ? DropdownStyle.accent.withAlphaComponent(0.65).cgColor : NSColor.clear.cgColor
+        let apply = {
+            layer.backgroundColor = fill.cgColor
+            layer.borderColor = border
+            layer.borderWidth = self.isKeyboardSelected ? 1.25 : 0
+        }
+        if animated && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+            NSAnimationContext.runAnimationGroup { ctx in
+                ctx.duration = 0.16
+                ctx.allowsImplicitAnimation = true
+                apply()
+            }
+        } else {
+            apply()
+        }
     }
 }
 
@@ -61,9 +186,12 @@ final class DropdownController: NSObject {
     private var monitors: [Any] = []
     private var appChanges: AnyObject?
     private var displayedIcons: [DropdownIcon] = []
+    private var iconButtons: [DropdownIconButton] = []
+    private var selectedIndex: Int?
     private var includeAlwaysHidden = false
     private var opening = DropdownOpening()
     private var statusText: String?
+    private var offersExpandInMenuBar = false
     private var generation = 0
 
     init(host: DropdownHost) {
@@ -79,6 +207,8 @@ final class DropdownController: NSObject {
         self.includeAlwaysHidden = includeAlwaysHidden
         opening.cancel()
         statusText = nil
+        offersExpandInMenuBar = false
+        selectedIndex = nil
         generation += 1
         let generation = self.generation
         appChanges = host.observeApps { [weak self] in
@@ -95,11 +225,15 @@ final class DropdownController: NSObject {
         generation += 1
         appChanges = nil
         displayedIcons = []
+        iconButtons = []
+        selectedIndex = nil
         removeMonitors()
         let closing = panel
         panel = nil
         opening.cancel()
         closing?.onEscape = nil
+        closing?.onMoveSelection = nil
+        closing?.onActivateSelection = nil
         closing?.orderOut(nil)
     }
 
@@ -117,10 +251,14 @@ final class DropdownController: NSObject {
         let icons = host.icons(includeAlwaysHidden)
         if refreshOnly && icons == displayedIcons { return }
         displayedIcons = icons
+        if let idx = selectedIndex, !icons.indices.contains(idx) {
+            selectedIndex = icons.isEmpty ? nil : icons.count - 1
+        }
         let screens = NSScreen.screens.map { PaletteScreen(frame: $0.frame, visibleFrame: $0.visibleFrame) }
         let arrow = host.arrowFrame()
         let screen = DropdownPlacement.screen(arrow: arrow, pointer: NSEvent.mouseLocation, screens: screens)
         let content = buildContent(icons: icons, maximumWidth: screen.map(DropdownPlacement.maximumWidth) ?? 800)
+        let isNewPanel = self.panel == nil
         let panel: DropdownPanel
         if let existing = self.panel {
             existing.contentView = content
@@ -128,6 +266,8 @@ final class DropdownController: NSObject {
         } else {
             panel = DropdownPanel(content: content)
             panel.onEscape = { [weak self] in self?.close() }
+            panel.onMoveSelection = { [weak self] delta in self?.moveSelection(by: delta) }
+            panel.onActivateSelection = { [weak self] in self?.activateSelection() }
             self.panel = panel
             installMonitors()
         }
@@ -142,7 +282,20 @@ final class DropdownController: NSObject {
         } else {
             panel.setContentSize(fitted)
         }
-        if !refreshOnly { panel.makeKeyAndOrderFront(nil) }
+        if !refreshOnly {
+            if isNewPanel && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+                panel.alphaValue = 0
+                panel.makeKeyAndOrderFront(nil)
+                NSAnimationContext.runAnimationGroup { ctx in
+                    ctx.duration = 0.18
+                    ctx.timingFunction = CAMediaTimingFunction(name: .easeOut)
+                    panel.animator().alphaValue = 1
+                }
+            } else {
+                panel.alphaValue = 1
+                panel.makeKeyAndOrderFront(nil)
+            }
+        }
     }
 
     private func buildContent(icons: [DropdownIcon], maximumWidth: CGFloat) -> NSView {
@@ -151,42 +304,63 @@ final class DropdownController: NSObject {
         effect.blendingMode = .behindWindow
         effect.state = .active
         effect.wantsLayer = true
-        effect.layer?.cornerRadius = 12
-        effect.layer?.masksToBounds = false
+        effect.layer?.cornerRadius = DropdownStyle.cornerRadius
+        effect.layer?.borderWidth = 1
+        effect.layer?.borderColor = DropdownStyle.border.cgColor
+        effect.layer?.masksToBounds = true
 
         let stack = NSStackView()
         stack.orientation = .vertical
         stack.alignment = .leading
-        stack.spacing = 6
-        stack.edgeInsets = NSEdgeInsets(top: 8, left: 8, bottom: 8, right: 8)
+        stack.spacing = 8
+        stack.edgeInsets = NSEdgeInsets(top: 10, left: 10, bottom: 10, right: 10)
         stack.translatesAutoresizingMaskIntoConstraints = false
         let available = max(1, maximumWidth - stack.edgeInsets.left - stack.edgeInsets.right)
         func caption(_ text: String) -> NSTextField {
             let field = NSTextField(wrappingLabelWithString: text)
             field.preferredMaxLayoutWidth = min(available, 420)
-            field.textColor = .secondaryLabelColor
+            field.textColor = DropdownStyle.secondaryInk
             field.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
             return field
         }
 
         if !host.accessibilityGranted() {
             stack.addArrangedSubview(caption("Hidden Bar Dropdown needs Accessibility to press a hidden icon and open that app's menu.".localized))
-            stack.addArrangedSubview(textButton("Allow Accessibility to open these menus".localized,
-                                                action: #selector(requestAccessibility)))
+            stack.addArrangedSubview(pillButton("Allow Accessibility to open these menus".localized,
+                                                prominent: true, action: #selector(requestAccessibility)))
         }
-        if !host.screenRecordingGranted() {
+        if !host.screenRecordingGranted() && !host.screenRecordingBannerDismissed() {
             stack.addArrangedSubview(caption("Allow Screen Recording to copy each hidden icon's picture into this strip. Until then you see the app icon. Nothing is recorded or sent. You may need to click the arrow again after allowing it.".localized))
-            stack.addArrangedSubview(textButton("Show live icons".localized, action: #selector(requestScreenRecording)))
+            let actions = NSStackView(views: [
+                pillButton("Show live icons".localized, prominent: true, action: #selector(requestScreenRecording)),
+                pillButton("Dismiss".localized, prominent: false, action: #selector(dismissScreenRecordingBanner)),
+            ])
+            actions.orientation = .horizontal
+            actions.spacing = 8
+            stack.addArrangedSubview(actions)
         }
         if let statusText {
             stack.addArrangedSubview(caption(statusText))
+            if offersExpandInMenuBar {
+                stack.addArrangedSubview(pillButton("Expand in Menu Bar".localized,
+                                                    prominent: false, action: #selector(expandInMenuBarClicked)))
+            }
         }
 
+        iconButtons = []
         if icons.isEmpty {
-            stack.addArrangedSubview(caption("No hidden icons".localized))
-            stack.addArrangedSubview(caption("Drag the arrow so the icons you want to hide sit on its hidden side.".localized))
+            let title = NSTextField(labelWithString: "No hidden icons".localized)
+            title.font = .systemFont(ofSize: NSFont.systemFontSize, weight: .semibold)
+            title.textColor = DropdownStyle.primaryInk
+            stack.addArrangedSubview(title)
+            stack.addArrangedSubview(caption("Turn on Hide in Settings, or Command-drag the arrow so hidden icons sit on its left.".localized))
+            stack.addArrangedSubview(pillButton("Open Settings...".localized, prominent: false, action: #selector(openSettingsClicked)))
         } else {
-            stack.addArrangedSubview(Self.iconRow(icons.map(iconButton), available: available))
+            let buttons = icons.enumerated().map { index, icon in
+                iconButton(icon, selected: selectedIndex == index)
+            }
+            iconButtons = buttons
+            stack.addArrangedSubview(Self.iconRow(buttons, available: available))
         }
 
         effect.addSubview(stack)
@@ -201,8 +375,8 @@ final class DropdownController: NSObject {
         return effect
     }
 
-    private func iconButton(_ icon: DropdownIcon) -> NSButton {
-        let button = NSButton()
+    private func iconButton(_ icon: DropdownIcon, selected: Bool) -> DropdownIconButton {
+        let button = DropdownIconButton()
         button.image = host.image(icon.bundleIdentifier)
         button.imageScaling = .scaleProportionallyDown
         button.isBordered = false
@@ -214,6 +388,11 @@ final class DropdownController: NSObject {
         button.action = #selector(iconClicked(_:))
         button.setAccessibilityLabel(icon.name)
         button.isEnabled = !opening.pending
+        button.isKeyboardSelected = selected
+        button.onUnhide = { [weak self] in
+            self?.host.unhide(icon.bundleIdentifier)
+            self?.present()
+        }
         button.translatesAutoresizingMaskIntoConstraints = false
         return button
     }
@@ -251,11 +430,36 @@ final class DropdownController: NSObject {
         return scroll
     }
 
-    private func textButton(_ title: String, action: Selector) -> NSButton {
+    private func pillButton(_ title: String, prominent: Bool, action: Selector) -> NSButton {
         let button = NSButton(title: title, target: self, action: action)
         button.bezelStyle = .rounded
         button.controlSize = .small
+        if prominent {
+            button.bezelColor = DropdownStyle.accent
+        }
         return button
+    }
+
+    // MARK: Keyboard navigation
+
+    private func moveSelection(by delta: Int) {
+        guard !iconButtons.isEmpty else { return }
+        let next: Int
+        if let current = selectedIndex {
+            next = (current + delta + iconButtons.count) % iconButtons.count
+        } else {
+            next = delta >= 0 ? 0 : iconButtons.count - 1
+        }
+        selectedIndex = next
+        for (idx, btn) in iconButtons.enumerated() {
+            btn.isKeyboardSelected = (idx == next)
+        }
+        iconButtons[next].scrollToVisible(iconButtons[next].bounds)
+    }
+
+    private func activateSelection() {
+        guard let idx = selectedIndex, iconButtons.indices.contains(idx) else { return }
+        iconClicked(iconButtons[idx])
     }
 
     // MARK: Actions
@@ -264,6 +468,7 @@ final class DropdownController: NSObject {
         guard !opening.pending, let bundle = sender.identifier?.rawValue, !bundle.isEmpty else { return }
         let ticket = opening.begin()
         statusText = nil
+        offersExpandInMenuBar = false
         present()
         host.open(bundle) { [weak self] result in
             guard let self, self.isVisible, self.opening.finish(ticket) else { return }
@@ -271,10 +476,12 @@ final class DropdownController: NSObject {
             case .opened:
                 self.close()
             case .sensitive:
-                self.statusText = "Its icon does not answer Accessibility. Click the arrow to show everything, then click its icon.".localized
+                self.statusText = "Hidden during Presentation mode.".localized
+                self.offersExpandInMenuBar = false
                 self.present()
             case .noItem, .noPress, .unavailable:
-                self.statusText = "Its icon does not answer Accessibility. Click the arrow to show everything, then click its icon.".localized
+                self.statusText = "Its icon does not answer Accessibility. Expand in the menu bar to click it directly.".localized
+                self.offersExpandInMenuBar = true
                 self.present()
             }
         }
@@ -286,6 +493,21 @@ final class DropdownController: NSObject {
 
     @objc private func requestScreenRecording() {
         host.requestScreenRecording()
+    }
+
+    @objc private func dismissScreenRecordingBanner() {
+        host.dismissScreenRecordingBanner()
+        present()
+    }
+
+    @objc private func expandInMenuBarClicked() {
+        close()
+        host.expandInMenuBar()
+    }
+
+    @objc private func openSettingsClicked() {
+        close()
+        host.openSettings()
     }
 
     // MARK: Dismissal

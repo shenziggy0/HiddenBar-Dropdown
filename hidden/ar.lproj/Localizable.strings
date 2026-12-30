@@ -345,3 +345,15 @@
 "Hidden Bar Dropdown needs Accessibility to press a hidden icon and open that app's menu." = "يحتاج Hidden Bar Dropdown إلى إمكانية الوصول للضغط على أيقونة مخفية وفتح قائمة التطبيق.";
 "Show live icons" = "إظهار الأيقونات الحقيقية";
 "Allow Screen Recording to copy each hidden icon's picture into this strip. Until then you see the app icon. Nothing is recorded or sent. You may need to click the arrow again after allowing it." = "يسجّل تسجيل الشاشة صورة كل أيقونة مخفية في هذا الشريط. حتى ذلك ترى أيقونة التطبيق. لا يُحفظ شيء ولا يُرسل. قد تحتاج إلى النقر على السهم مجددًا بعد السماح.";
+"Show in dropdown" = "إظهار في القائمة المنسدلة";
+"Move back to menu bar" = "إعادة إلى شريط القوائم";
+"Dismiss" = "تجاهل";
+"Expand in Menu Bar" = "توسيع في شريط القوائم";
+"Turn on Hide in Settings, or Command-drag the arrow so hidden icons sit on its left." = "فعّل خيار الإخفاء في الإعدادات، أو اسحب السهم مع مفتاح Command لوضع الأيقونات المخفية على يساره.";
+"Open Settings..." = "فتح الإعدادات...";
+"Hidden during Presentation mode." = "مخفي أثناء وضع العرض التقديمي.";
+"Its icon does not answer Accessibility. Expand in the menu bar to click it directly." = "أيقونته لا تستجيب لتسهيلات الاستخدام. قم بالتوسيع في شريط القوائم للنقر عليها مباشرة.";
+"Upstream MIT license; see LICENSE-DROPDOWN for fork terms." = "رخصة MIT الأصلية؛ راجع LICENSE-DROPDOWN لشروط هذا الفرع.";
+"Applies when icons expand in the menu bar." = "ينطبق عند توسيع الأيقونات في شريط القوائم.";
+"Screen Recording" = "تسجيل الشاشة";
+"Optional. Copies real menu-bar icons into the dropdown strip. Nothing is recorded or sent." = "اختياري. ينسخ أيقونات شريط القوائم الحقيقية إلى الشريط المنسدل. لا يتم تسجيل أو إرسال أي شيء.";

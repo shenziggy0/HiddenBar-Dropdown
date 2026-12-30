@@ -10,11 +10,11 @@ import Cocoa
 
 /// Version and build, updates (direct build only), and where to get help.
 final class AboutViewController: SettingsPaneController {
-    static let changelogURL = URL(string: "https://github.com/consolelabs/hidden/blob/develop/CHANGELOG.md")!
-    static let sourceURL = URL(string: "https://github.com/consolelabs/hidden")!
-    static let issuesURL = URL(string: "https://github.com/consolelabs/hidden/issues")!
-    static let websiteURL = URL(string: "https://console.so")!
-    static let emailAddress = "support@console.so"
+    static let changelogURL = URL(string: "https://github.com/shenziggy0/HiddenBar-Dropdown/blob/develop/CHANGELOG.md")!
+    static let sourceURL = URL(string: "https://github.com/shenziggy0/HiddenBar-Dropdown")!
+    static let issuesURL = URL(string: "https://github.com/shenziggy0/HiddenBar-Dropdown/issues")!
+    static let releasesURL = URL(string: "https://github.com/shenziggy0/HiddenBar-Dropdown/releases")!
+    static let upstreamURL = URL(string: "https://github.com/consolelabs/hidden")!
     static let checkForUpdatesIdentifier = NSUserInterfaceItemIdentifier("checkForUpdates")
 
     /// "Version 1.12 (18) · Direct download"; support needs to know which build.
@@ -24,33 +24,39 @@ final class AboutViewController: SettingsPaneController {
         return line + " · " + (kind == .direct ? "Direct download" : "Mac App Store").localized
     }
 
-    private var lastCheckedCaption: NSTextField?
+    private static var hasUpdateFeed: Bool {
+        #if HIDDENBAR_SPARKLE
+        return UpdateController.hasUpdateFeed
+        #else
+        return false
+        #endif
+    }
 
     override func buildForm() {
         let whatsNew = SettingsForm.link("What's new".localized, url: Self.changelogURL)
         if context.build == .direct {
-            let autoCheck = boundSwitch("SUEnableAutomaticChecks", read: { Self.automaticallyChecksForUpdates },
-                                        write: { Self.automaticallyChecksForUpdates = $0 })
-            let autoRow = SettingsForm.row("Check for updates automatically".localized, caption: Self.lastCheckedText(), control: autoCheck)
             let check = NSButton(title: "Check for Updates…".localized, target: self, action: #selector(checkForUpdates(_:)))
             check.identifier = Self.checkForUpdatesIdentifier
             check.bezelStyle = .rounded
             let linkRow = Self.linkRow(whatsNew, trailing: check)
-            addSection(nil, rows: [header(), autoRow, linkRow])
+            if Self.hasUpdateFeed {
+                let autoCheck = boundSwitch("SUEnableAutomaticChecks", read: { Self.automaticallyChecksForUpdates },
+                                            write: { Self.automaticallyChecksForUpdates = $0 })
+                let autoRow = SettingsForm.row("Check for updates automatically".localized, caption: Self.lastCheckedText(), control: autoCheck)
+                addSection(nil, rows: [header(), autoRow, linkRow])
+            } else {
+                addSection(nil, rows: [header(), linkRow])
+            }
         } else {
             addSection(nil, rows: [header(), Self.linkRow(whatsNew, caption: "Updates come from the Mac App Store.".localized)])
         }
 
-        let email = NSTextField(labelWithString: Self.emailAddress)
-        email.textColor = .secondaryLabelColor
-        email.isSelectable = true
         addSection("Help and feedback".localized, rows: [
             Self.linkRow(SettingsForm.link("Report a problem".localized, url: Self.issuesURL),
                          caption: "On GitHub. Please say your macOS version and which Hidden Bar you use.".localized),
-            SettingsForm.row("Email".localized, control: email),
             Self.linkRow(SettingsForm.link("Source code".localized, url: Self.sourceURL),
-                         caption: "Free and open source, MIT license.".localized),
-            Self.linkRow(SettingsForm.link("Made by Console Labs".localized, url: Self.websiteURL)),
+                         caption: "Upstream MIT license; see LICENSE-DROPDOWN for fork terms.".localized),
+            Self.linkRow(SettingsForm.link("Made by Console Labs".localized, url: Self.upstreamURL)),
         ])
     }
 
@@ -62,21 +68,22 @@ final class AboutViewController: SettingsPaneController {
         let displayName = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "Hidden Bar Dropdown"
         let name = NSTextField(labelWithString: displayName)
         name.font = .systemFont(ofSize: 20, weight: .bold)
+        name.textColor = SettingsColors.primaryInk
         let tagline = NSTextField(labelWithString: "Keeps your menu bar tidy.".localized)
-        tagline.textColor = .secondaryLabelColor
+        tagline.textColor = SettingsColors.secondaryInk
         let version = NSTextField(labelWithString: Self.versionLine(version: Bundle.main.releaseVersionNumber,
                                                                   build: Bundle.main.buildVersionNumber, kind: context.build))
         version.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
-        version.textColor = .secondaryLabelColor
+        version.textColor = SettingsColors.secondaryInk
         version.isSelectable = true
         let texts = NSStackView(views: [name, tagline, version])
         texts.orientation = .vertical
         texts.alignment = .leading
-        texts.spacing = 3
+        texts.spacing = 4
         texts.setCustomSpacing(6, after: tagline)
         let row = NSStackView(views: [icon, texts])
         row.spacing = 16
-        row.edgeInsets = NSEdgeInsets(top: 14, left: 14, bottom: 14, right: 14)
+        row.edgeInsets = NSEdgeInsets(top: 16, left: 16, bottom: 16, right: 16)
         row.alignment = .centerY
         return row
     }
@@ -123,7 +130,11 @@ final class AboutViewController: SettingsPaneController {
 
     @objc private func checkForUpdates(_ sender: Any?) {
         #if HIDDENBAR_SPARKLE
-        UpdateController.shared.checkForUpdates()
+        if UpdateController.hasUpdateFeed {
+            UpdateController.shared.checkForUpdates()
+            return
+        }
         #endif
+        NSWorkspace.shared.open(Self.releasesURL)
     }
 }

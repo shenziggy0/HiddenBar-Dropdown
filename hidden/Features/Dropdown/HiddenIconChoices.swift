@@ -46,17 +46,31 @@ enum HiddenIconChoices {
 
     /// Saved choices and the last menu-bar read outlive the owning process.
     /// A running hidden app can have no window at all on macOS 27.
-    static func effectivelyHiddenBundles(running: Set<String> = runningBundles()) -> Set<String> {
-        var set = hiddenBundles()
-        for (bundle, section) in UserDefaultsPinnedSections().sections where section != .visible {
+    static func effectivelyHiddenBundles(includeAlwaysHidden: Bool = true,
+                                         running: Set<String> = runningBundles()) -> Set<String> {
+        let pinned = UserDefaultsPinnedSections().sections
+        var set = Set<String>()
+        for bundle in hiddenBundles() {
+            if let section = pinned[bundle] {
+                if section == .visible { continue }
+                if section == .alwaysHidden && !includeAlwaysHidden { continue }
+            }
             set.insert(bundle)
         }
+        for (bundle, section) in pinned {
+            if section == .hidden || (includeAlwaysHidden && section == .alwaysHidden) {
+                set.insert(bundle)
+            }
+        }
         #if HIDDENBAR_NATIVE_VISIBILITY
-        for entry in MenuBarItemCatalog.shared.entries where entry.section != .visible {
-            set.insert(entry.bundleIdentifier)
+        for entry in MenuBarItemCatalog.shared.entries {
+            if entry.section == .hidden || (includeAlwaysHidden && entry.section == .alwaysHidden) {
+                set.insert(entry.bundleIdentifier)
+            }
         }
         #endif
         for icon in MenuBarGlyphCapture.offscreenStatusIcons() {
+            if !includeAlwaysHidden, pinned[icon.bundleIdentifier] == .alwaysHidden { continue }
             set.insert(icon.bundleIdentifier)
         }
         set.remove(Bundle.main.bundleIdentifier ?? "")
@@ -65,11 +79,36 @@ enum HiddenIconChoices {
 
     /// Puts the Hide switches that are on back into the pinned hidden section.
     /// A click in the dropdown must not leave an app visible, and a previous
-    /// click must not stay visible either.
+    /// click must not stay visible either. Keeps apps already in alwaysHidden there.
     static func reapplySavedHides() {
-        for bundle in hiddenBundles() {
+        let pinned = UserDefaultsPinnedSections().sections
+        for bundle in hiddenBundles() where pinned[bundle] != .alwaysHidden {
             HiddenIconEnforcer.apply(bundle: bundle, hidden: true)
         }
+    }
+
+    /// Keeps saved Hide switches aligned when the user edits sections in the Icons tab.
+    static func syncFromPinnedSection(bundle: String, hidden: Bool) {
+        var all = records()
+        var changed = false
+        for (key, var record) in all where record.bundleIdentifier == bundle && record.hidden != hidden {
+            record.hidden = hidden
+            all[key] = record
+            changed = true
+        }
+        if changed { write(all) }
+    }
+
+    /// Clears every saved Hide switch when the user resets all apps to visible.
+    static func clearAllHidden() {
+        var all = records()
+        var changed = false
+        for (key, var record) in all where record.hidden {
+            record.hidden = false
+            all[key] = record
+            changed = true
+        }
+        if changed { write(all) }
     }
 
     static func name(for bundle: String) -> String? {
@@ -243,22 +282,27 @@ final class MenuBarAppChanges {
 
 /// The preferences list: running menu-bar icons, each with a Hide switch.
 final class HiddenIconsPickerView: NSView {
+    static let maxListHeight: CGFloat = 240
+
     private let stack = NSStackView()
     private var appChanges: MenuBarAppChanges?
+    private var pinnedObserver: NSObjectProtocol?
     private var displayedRows: [HiddenIconChoices.Row]?
+    private var rowSwitches: [String: NSSwitch] = [:]
+    private weak var listScrollView: NSScrollView?
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
         stack.orientation = .vertical
         stack.alignment = .leading
-        stack.spacing = 6
+        stack.spacing = 8
         stack.translatesAutoresizingMaskIntoConstraints = false
         addSubview(stack)
         NSLayoutConstraint.activate([
-            stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 12),
-            stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -12),
-            stack.topAnchor.constraint(equalTo: topAnchor, constant: 10),
-            stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -10),
+            stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 14),
+            stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -14),
+            stack.topAnchor.constraint(equalTo: topAnchor, constant: 12),
+            stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -12),
         ])
         setContentHuggingPriority(.required, for: .vertical)
         reload()
@@ -266,13 +310,25 @@ final class HiddenIconsPickerView: NSView {
 
     required init?(coder: NSCoder) { fatalError() }
 
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+        if let pinnedObserver { NotificationCenter.default.removeObserver(pinnedObserver) }
+    }
+
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
         let name = NSWindow.didChangeOcclusionStateNotification
         NotificationCenter.default.removeObserver(self, name: name, object: nil)
+        if let pinnedObserver {
+            NotificationCenter.default.removeObserver(pinnedObserver)
+            self.pinnedObserver = nil
+        }
         appChanges = nil
         guard let window else { return }
         NotificationCenter.default.addObserver(self, selector: #selector(updateObservation), name: name, object: window)
+        pinnedObserver = NotificationCenter.default.addObserver(forName: .pinnedSectionsChanged, object: nil, queue: .main) { [weak self] _ in
+            self?.reload()
+        }
         updateObservation()
     }
 
@@ -286,39 +342,133 @@ final class HiddenIconsPickerView: NSView {
         reload()
     }
 
+    private func canUpdateInPlace(_ rows: [HiddenIconChoices.Row]) -> Bool {
+        guard let previous = displayedRows, previous.count == rows.count else { return false }
+        for (old, new) in zip(previous, rows) {
+            guard old.key == new.key,
+                  old.name == new.name,
+                  old.title == new.title,
+                  rowSwitches[new.key] != nil else { return false }
+        }
+        return true
+    }
+
     func reload() {
         let rows = HiddenIconChoices.rows()
         guard displayedRows != rows else { return }
+        if canUpdateInPlace(rows) {
+            displayedRows = rows
+            for row in rows {
+                rowSwitches[row.key]?.state = row.hidden ? .on : .off
+            }
+            return
+        }
+        let savedListOrigin = listScrollView?.contentView.bounds.origin
+        let savedOuterOrigin = enclosingScrollView?.contentView.bounds.origin
         displayedRows = rows
+        listScrollView = nil
+        rowSwitches.removeAll()
         stack.arrangedSubviews.forEach {
             stack.removeArrangedSubview($0)
             $0.removeFromSuperview()
         }
         let native = MenuBarEngineFactory.usesNativeEngine()
-        let caption = NSTextField(wrappingLabelWithString: (native
+        let caption = SettingsForm.caption((native
             ? "Turn on Hide to put that app in the dropdown and take it off the menu bar. Command-drag still works if you prefer it."
             : "Turn on Hide to show that app in the dropdown. Command-drag the arrow to push icons off the menu bar.").localized)
-        caption.preferredMaxLayoutWidth = 420
-        caption.textColor = .secondaryLabelColor
-        caption.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
         stack.addArrangedSubview(caption)
+        caption.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
         if native {
-            let limit = NSTextField(wrappingLabelWithString: "On this Mac, one app's menu-bar icons hide together.".localized)
-            limit.preferredMaxLayoutWidth = 420
-            limit.textColor = .secondaryLabelColor
-            limit.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+            let limit = SettingsForm.caption("On this Mac, one app's menu-bar icons hide together.".localized)
             stack.addArrangedSubview(limit)
+            limit.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
         }
 
         if rows.isEmpty {
-            let empty = NSTextField(wrappingLabelWithString: "No menu bar icons found yet.".localized)
-            empty.textColor = .secondaryLabelColor
+            let empty = SettingsForm.caption("No menu bar icons found yet.".localized)
             stack.addArrangedSubview(empty)
+            empty.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
             return
         }
-        for row in rows {
-            stack.addArrangedSubview(makeRow(row))
+
+        let header = makeHeaderRow(native: native)
+        stack.addArrangedSubview(header)
+        header.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+
+        let rowViews = rows.map(makeRow)
+        let group = SettingsGroupView(rows: rowViews)
+        group.drawsFrame = false
+        let fittingHeight = group.fittingSize.height
+        let container: NSView
+        if fittingHeight > Self.maxListHeight {
+            let document = SettingsFlippedView()
+            document.translatesAutoresizingMaskIntoConstraints = false
+            document.addSubview(group)
+            let scroll = NSScrollView()
+            scroll.translatesAutoresizingMaskIntoConstraints = false
+            scroll.hasVerticalScroller = true
+            scroll.hasHorizontalScroller = false
+            scroll.autohidesScrollers = true
+            scroll.scrollerStyle = .overlay
+            scroll.drawsBackground = false
+            scroll.borderType = .noBorder
+            scroll.documentView = document
+            NSLayoutConstraint.activate([
+                group.topAnchor.constraint(equalTo: document.topAnchor),
+                group.leadingAnchor.constraint(equalTo: document.leadingAnchor),
+                group.trailingAnchor.constraint(equalTo: document.trailingAnchor),
+                group.bottomAnchor.constraint(equalTo: document.bottomAnchor),
+                document.widthAnchor.constraint(equalTo: scroll.contentView.widthAnchor),
+                scroll.heightAnchor.constraint(equalToConstant: Self.maxListHeight),
+            ])
+            listScrollView = scroll
+            container = scroll
+        } else {
+            container = group
         }
+        stack.addArrangedSubview(container)
+        container.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+
+        if savedListOrigin != nil || savedOuterOrigin != nil {
+            layoutSubtreeIfNeeded()
+            if let savedListOrigin, let scroll = listScrollView {
+                scroll.layoutSubtreeIfNeeded()
+                let docHeight = scroll.documentView?.frame.height ?? 0
+                let clipHeight = scroll.contentView.bounds.height
+                let maxY = max(0, docHeight - clipHeight)
+                let clamped = NSPoint(x: savedListOrigin.x, y: min(max(0, savedListOrigin.y), maxY))
+                scroll.contentView.scroll(to: clamped)
+                scroll.reflectScrolledClipView(scroll.contentView)
+            }
+            if let savedOuterOrigin, let outer = enclosingScrollView {
+                let docHeight = outer.documentView?.frame.height ?? 0
+                let clipHeight = outer.contentView.bounds.height
+                let maxY = max(0, docHeight - clipHeight)
+                let clamped = NSPoint(x: savedOuterOrigin.x, y: min(max(0, savedOuterOrigin.y), maxY))
+                outer.contentView.scroll(to: clamped)
+                outer.reflectScrolledClipView(outer.contentView)
+            }
+        }
+    }
+
+    private func makeHeaderRow(native: Bool) -> NSView {
+        let appHeader = NSTextField(labelWithString: "Menu bar icons".localized)
+        appHeader.font = .systemFont(ofSize: NSFont.smallSystemFontSize, weight: .medium)
+        appHeader.textColor = SettingsColors.secondaryInk
+
+        let toggleHeader = NSTextField(labelWithString: (native ? "Hide" : "Show in dropdown").localized)
+        toggleHeader.font = .systemFont(ofSize: NSFont.smallSystemFontSize, weight: .medium)
+        toggleHeader.textColor = SettingsColors.secondaryInk
+        toggleHeader.alignment = .right
+
+        let row = NSStackView(views: [appHeader, toggleHeader])
+        row.orientation = .horizontal
+        row.alignment = .centerY
+        row.distribution = .fill
+        appHeader.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        toggleHeader.setContentHuggingPriority(.required, for: .horizontal)
+        row.translatesAutoresizingMaskIntoConstraints = false
+        return row
     }
 
     private func makeRow(_ row: HiddenIconChoices.Row) -> NSView {
@@ -330,9 +480,11 @@ final class HiddenIconsPickerView: NSView {
 
         var title = row.name
         if !row.title.isEmpty && row.title != row.name {
-            title += " — " + row.title
+            title += " - " + row.title
         }
         let label = NSTextField(labelWithString: title)
+        label.font = .systemFont(ofSize: NSFont.systemFontSize)
+        label.textColor = SettingsColors.primaryInk
         label.lineBreakMode = .byTruncatingTail
         label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
@@ -343,26 +495,37 @@ final class HiddenIconsPickerView: NSView {
         toggle.identifier = NSUserInterfaceItemIdentifier(row.key)
         toggle.target = self
         toggle.action = #selector(toggled(_:))
+        rowSwitches[row.key] = toggle
 
         let line = NSStackView(views: [icon, label, toggle])
         line.orientation = .horizontal
         line.alignment = .centerY
-        line.spacing = 8
+        line.spacing = 10
+        line.edgeInsets = NSEdgeInsets(top: 6, left: 6, bottom: 6, right: 6)
         line.translatesAutoresizingMaskIntoConstraints = false
-        line.widthAnchor.constraint(greaterThanOrEqualToConstant: 280).isActive = true
         return line
     }
 
     @objc private func toggled(_ sender: NSSwitch) {
         guard let key = sender.identifier?.rawValue else { return }
-        let rows = HiddenIconChoices.rows()
-        guard let row = rows.first(where: { $0.key == key }) else { return }
+        let rows = displayedRows ?? HiddenIconChoices.rows()
+        guard let index = rows.firstIndex(where: { $0.key == key }) else { return }
+        let row = rows[index]
         let hidden = sender.state == .on
-        displayedRows = nil
         HiddenIconChoices.set(hidden: hidden, bundle: row.bundleIdentifier, title: row.title, name: row.name)
         // macOS 27 hides every icon of one app together, so the app is hidden
         // when any of its items is.
         let bundleHidden = HiddenIconChoices.hiddenBundles().contains(row.bundleIdentifier)
+        if var updated = displayedRows {
+            updated[index].hidden = hidden
+            if MenuBarEngineFactory.usesNativeEngine() {
+                for i in updated.indices where updated[i].bundleIdentifier == row.bundleIdentifier {
+                    updated[i].hidden = bundleHidden
+                    rowSwitches[updated[i].key]?.state = bundleHidden ? .on : .off
+                }
+            }
+            displayedRows = updated
+        }
         HiddenIconEnforcer.apply(bundle: row.bundleIdentifier, hidden: bundleHidden)
     }
 }
