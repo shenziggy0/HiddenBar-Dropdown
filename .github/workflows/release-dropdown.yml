@@ -47,7 +47,7 @@ jobs:
           xcodebuild \
             -project "Hidden Bar.xcodeproj" \
             -scheme "Hidden Bar" \
-            -configuration Release \
+            -configuration Release-Direct \
             -derivedDataPath "$DERIVED" \
             ARCHS="arm64 x86_64" \
             ONLY_ACTIVE_ARCH=NO \
@@ -57,7 +57,7 @@ jobs:
             ENABLE_HARDENED_RUNTIME=NO \
             build
 
-          APP_PATH="$DERIVED/Build/Products/Release/Hidden Bar Dropdown.app"
+          APP_PATH="$DERIVED/Build/Products/Release-Direct/Hidden Bar Dropdown.app"
           test -d "$APP_PATH"
 
           LIC_DIR="$APP_PATH/Contents/Resources/Licenses"
