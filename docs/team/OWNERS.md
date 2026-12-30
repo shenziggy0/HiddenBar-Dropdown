@@ -80,4 +80,5 @@
 |---|---|---|---|
 | `.github/workflows/ci.yml` | Build and test both Xcode schemes (Direct and App Store) on GitHub-hosted runners | @tieubao | |
 | `.github/workflows/pr-proof.yml` | Run `scripts/pr-proof-check.sh` on pull requests targeting `develop` | @tieubao | |
+| `.github/workflows/release-dropdown.yml` | Test, build universal ad-hoc DMG/ZIP/SHA256SUMS, and publish Hidden Bar Dropdown GitHub Releases on macOS | @shenziggy0 | |
 | `.github/workflows/repokit.yml` | Run base-branch repokit PR harness checks (`pr-shape`, `check-owners`, `secret-scan`, `check-no-tenant-leak`) on `pull_request_target` | @tieubao | |
