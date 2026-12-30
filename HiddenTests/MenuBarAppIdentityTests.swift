@@ -231,7 +231,13 @@ final class MenuBarAppsPaneTimingTests: XCTestCase {
 
         store.table["com.test.app05"] = .hidden
         pane.viewWillAppear()
-        XCTAssertEqual(store.iconLoads, 80, "a changed entry rebuilds the rows")
+        XCTAssertEqual(store.iconLoads, 40, "a section change updates the existing row in place")
+        XCTAssertTrue(firstRow === popup("com.test.app05", in: pane), "rows stay in place so scroll position is kept")
+        XCTAssertEqual((firstRow as? NSPopUpButton)?.selectedTag(), MenuBarSection.hidden.rawValue)
+
+        store.table["com.test.app99"] = .hidden
+        pane.viewWillAppear()
+        XCTAssertEqual(store.iconLoads, 81, "an added entry rebuilds the rows")
         XCTAssertFalse(firstRow === popup("com.test.app05", in: pane))
     }
 }
