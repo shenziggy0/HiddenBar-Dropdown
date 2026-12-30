@@ -19,7 +19,7 @@ permissions:
 jobs:
   build-and-upload:
     name: Test, build universal DMG/ZIP, and upload release
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 45
     steps:
       - name: Checkout release tag

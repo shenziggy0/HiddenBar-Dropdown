@@ -30,9 +30,9 @@ permissions:
 jobs:
   test:
     name: Build and test (${{ matrix.scheme }})
-    # Explicit image, never *-latest. macos-15 is the GA hosted Apple Silicon
+    # Explicit image, never *-latest. macos-26 is the GA hosted Apple Silicon
     # macOS runner with fast queue availability (xcode-27 preview queues badly).
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 30
     strategy:
       fail-fast: false
