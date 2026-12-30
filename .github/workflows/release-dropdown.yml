@@ -1,0 +1,117 @@
+name: Release Hidden Bar Dropdown
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to test, build, and upload assets to (e.g. v1.2.0-dropdown)"
+        required: true
+        type: string
+      publish:
+        description: "Publish the Draft GitHub Release after uploading assets"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-upload:
+    name: Test, build universal DMG/ZIP, and upload release
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - name: Checkout release tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag }}
+
+      - name: Select newest Xcode
+        run: |
+          newest=$(ls -d /Applications/Xcode_*.app | grep -E '/Xcode_[0-9]+\.[0-9]+\.app$' | sort -V | tail -1)
+          echo "Selecting $newest"
+          sudo xcode-select -s "$newest/Contents/Developer"
+          xcodebuild -version
+
+      - name: Run Direct XCTest suite
+        env:
+          HIDDEN_TEST_DD: ${{ github.workspace }}/.ci-dd
+          HIDDEN_TEST_EXTRA_SETTINGS: COMPILER_INDEX_STORE_ENABLE=NO DEBUG_INFORMATION_FORMAT=dwarf
+        run: scripts/test.sh --scheme direct
+
+      - name: Build universal ad-hoc Hidden Bar Dropdown.app
+        run: |
+          set -euo pipefail
+          DERIVED="${RUNNER_TEMP}/release-dd"
+          xcodebuild \
+            -project "Hidden Bar.xcodeproj" \
+            -scheme "Hidden Bar" \
+            -configuration Release \
+            -derivedDataPath "$DERIVED" \
+            ARCHS="arm64 x86_64" \
+            ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGN_STYLE=Manual \
+            DEVELOPMENT_TEAM="" \
+            ENABLE_HARDENED_RUNTIME=NO \
+            build
+
+          APP_PATH="$DERIVED/Build/Products/Release/Hidden Bar Dropdown.app"
+          test -d "$APP_PATH"
+
+          LIC_DIR="$APP_PATH/Contents/Resources/Licenses"
+          mkdir -p "$LIC_DIR"
+          cp LICENSE "$LIC_DIR/LICENSE"
+          cp LICENSE-DROPDOWN "$LIC_DIR/LICENSE-DROPDOWN"
+          for pkg in Sparkle HotKey; do
+            found=$(find "$DERIVED/SourcePackages/checkouts" -maxdepth 3 -iname "LICENSE*" -path "*${pkg}*" 2>/dev/null | head -n 1 || true)
+            if [ -n "$found" ]; then
+              cp "$found" "$LIC_DIR/LICENSE-${pkg}"
+            fi
+          done
+
+          codesign --force --deep --sign - "$APP_PATH"
+          codesign --verify --deep --strict "$APP_PATH"
+          lipo -info "$APP_PATH/Contents/MacOS/Hidden Bar Dropdown"
+
+          VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP_PATH/Contents/Info.plist")
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+          OUT="${RUNNER_TEMP}/release-artifacts"
+          rm -rf "$OUT" && mkdir -p "$OUT"
+          ZIP_NAME="Hidden-Bar-Dropdown-${VERSION}.zip"
+          DMG_NAME="Hidden-Bar-Dropdown-${VERSION}.dmg"
+
+          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" "$OUT/$ZIP_NAME"
+
+          DMG_SRC="${RUNNER_TEMP}/dmg-src"
+          rm -rf "$DMG_SRC" && mkdir -p "$DMG_SRC"
+          cp -R "$APP_PATH" "$DMG_SRC/"
+          ln -s /Applications "$DMG_SRC/Applications"
+          hdiutil create -volname "Hidden Bar Dropdown ${VERSION}" -srcfolder "$DMG_SRC" -ov -format UDZO "$OUT/$DMG_NAME"
+
+          (cd "$OUT" && shasum -a 256 "$DMG_NAME" "$ZIP_NAME" > SHA256SUMS)
+          ls -lh "$OUT"
+          cat "$OUT/SHA256SUMS"
+
+      - name: Upload assets to GitHub Release and publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          set -euo pipefail
+          OUT="${RUNNER_TEMP}/release-artifacts"
+          DMG_NAME="Hidden-Bar-Dropdown-${VERSION}.dmg"
+          ZIP_NAME="Hidden-Bar-Dropdown-${VERSION}.zip"
+
+          gh release upload "$TAG" \
+            "$OUT/$DMG_NAME" \
+            "$OUT/$ZIP_NAME" \
+            "$OUT/SHA256SUMS" \
+            --clobber
+
+          if [ "$PUBLISH" = "true" ]; then
+            gh release edit "$TAG" --draft=false
+          fi
