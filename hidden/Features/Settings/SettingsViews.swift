@@ -21,18 +21,19 @@ final class StatusCardView: NSView {
     init() {
         super.init(frame: .zero)
         translatesAutoresizingMaskIntoConstraints = false
-        titleLabel.font = .systemFont(ofSize: NSFont.systemFontSize, weight: .semibold)
+        titleLabel.font = .systemFont(ofSize: 14, weight: .semibold)
+        titleLabel.textColor = SettingsColors.primaryInk
         titleLabel.lineBreakMode = .byWordWrapping
         titleLabel.maximumNumberOfLines = 2
         button.bezelStyle = .rounded
-        button.bezelColor = .controlAccentColor
+        button.bezelColor = SettingsColors.accent
         button.target = self
         button.action = #selector(buttonPressed)
         button.identifier = NSUserInterfaceItemIdentifier("statusCardButton")
         let texts = NSStackView(views: [titleLabel, captionLabel])
         texts.orientation = .vertical
         texts.alignment = .leading
-        texts.spacing = 2
+        texts.spacing = 3
         for view in [badge, texts, button] as [NSView] {
             view.translatesAutoresizingMaskIntoConstraints = false
             addSubview(view)
@@ -41,18 +42,18 @@ final class StatusCardView: NSView {
         texts.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         button.setContentCompressionResistancePriority(.required, for: .horizontal)
         NSLayoutConstraint.activate([
-            badge.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 14),
+            badge.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 16),
             badge.centerYAnchor.constraint(equalTo: centerYAnchor),
             badge.widthAnchor.constraint(equalToConstant: 28),
             badge.heightAnchor.constraint(equalToConstant: 28),
             texts.leadingAnchor.constraint(equalTo: badge.trailingAnchor, constant: 14),
-            texts.topAnchor.constraint(equalTo: topAnchor, constant: 11),
-            texts.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -11),
-            button.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -14),
+            texts.topAnchor.constraint(equalTo: topAnchor, constant: 13),
+            texts.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -13),
+            button.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),
             button.centerYAnchor.constraint(equalTo: centerYAnchor),
             button.leadingAnchor.constraint(greaterThanOrEqualTo: texts.trailingAnchor, constant: 16),
-            texts.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -14),
-            heightAnchor.constraint(greaterThanOrEqualToConstant: 54),
+            texts.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -16),
+            heightAnchor.constraint(greaterThanOrEqualToConstant: 58),
         ])
     }
 
@@ -95,7 +96,8 @@ final class StatusCardView: NSView {
     }
 
     override func draw(_ dirtyRect: NSRect) {
-        let path = NSBezierPath(roundedRect: bounds.insetBy(dx: 0.5, dy: 0.5), xRadius: 10, yRadius: 10)
+        let path = NSBezierPath(roundedRect: bounds.insetBy(dx: 0.5, dy: 0.5),
+                                xRadius: SettingsMetrics.groupRadius, yRadius: SettingsMetrics.groupRadius)
         SettingsColors.groupFill.setFill()
         path.fill()
         (status.isWarning ? NSColor.systemOrange.withAlphaComponent(0.6) : SettingsColors.groupStroke).setStroke()

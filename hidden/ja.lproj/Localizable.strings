@@ -343,3 +343,15 @@
 "Hidden Bar Dropdown needs Accessibility to press a hidden icon and open that app's menu." = "Hidden Bar Dropdown が隠したアイコンを押してそのアプリのメニューを開くには、アクセシビリティが必要です。";
 "Show live icons" = "実際のアイコンを表示";
 "Allow Screen Recording to copy each hidden icon's picture into this strip. Until then you see the app icon. Nothing is recorded or sent. You may need to click the arrow again after allowing it." = "画面収録を許可すると、この列にメニューバーの実際の絵がコピーされます。許可するまではアプリのアイコンです。録画も送信もされません。許可したあと、矢印をもう一度クリックする必要がある場合があります。";
+"Show in dropdown" = "ドロップダウンに表示";
+"Move back to menu bar" = "メニューバーに戻す";
+"Dismiss" = "閉じる";
+"Expand in Menu Bar" = "メニューバーで展開";
+"Turn on Hide in Settings, or Command-drag the arrow so hidden icons sit on its left." = "設定で「隠す」をオンにするか、Command キーを押しながら矢印をドラッグして隠したいアイコンを左側に配置してください。";
+"Open Settings..." = "設定を開く...";
+"Hidden during Presentation mode." = "プレゼンテーションモード中は非表示です。";
+"Its icon does not answer Accessibility. Expand in the menu bar to click it directly." = "このアイコンはアクセシビリティに応答しません。メニューバーで展開してから直接クリックしてください。";
+"Upstream MIT license; see LICENSE-DROPDOWN for fork terms." = "アップストリームは MIT ライセンス、フォークの条件は LICENSE-DROPDOWN を参照してください。";
+"Applies when icons expand in the menu bar." = "メニューバー内でアイコンを展開する場合に適用されます。";
+"Screen Recording" = "画面収録";
+"Optional. Copies real menu-bar icons into the dropdown strip. Nothing is recorded or sent." = "任意。メニューバーの実際のアイコンをドロップダウンに複製します。録画や送信は行いません。";

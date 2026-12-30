@@ -344,3 +344,15 @@ Zum Anzeigen der permanent ausgeblendeten Symbole:
 "Hidden Bar Dropdown needs Accessibility to press a hidden icon and open that app's menu." = "Hidden Bar Dropdown braucht die Bedienungshilfen, um ein verstecktes Symbol zu drücken und das Menü der App zu öffnen.";
 "Show live icons" = "Echte Symbole zeigen";
 "Allow Screen Recording to copy each hidden icon's picture into this strip. Until then you see the app icon. Nothing is recorded or sent. You may need to click the arrow again after allowing it." = "Die Bildschirmaufnahme kopiert das echte Menüleistenbild in diese Leiste. Bis dahin sehen Sie das App-Symbol. Nichts wird aufgezeichnet oder gesendet. Danach müssen Sie den Pfeil möglicherweise erneut klicken.";
+"Show in dropdown" = "Im Dropdown zeigen";
+"Move back to menu bar" = "Zurück in die Menüleiste";
+"Dismiss" = "Ausblenden";
+"Expand in Menu Bar" = "In der Menüleiste einblenden";
+"Turn on Hide in Settings, or Command-drag the arrow so hidden icons sit on its left." = "Aktiviere „Ausblenden“ in den Einstellungen oder ziehe den Pfeil mit Command, sodass versteckte Symbole links davon liegen.";
+"Open Settings..." = "Einstellungen öffnen...";
+"Hidden during Presentation mode." = "Im Präsentationsmodus ausgeblendet.";
+"Its icon does not answer Accessibility. Expand in the menu bar to click it directly." = "Das Symbol reagiert nicht auf Bedienungshilfen. Blende die Menüleiste ein, um es direkt anzuklicken.";
+"Upstream MIT license; see LICENSE-DROPDOWN for fork terms." = "Upstream MIT-Lizenz; Bedingungen für diesen Fork siehe LICENSE-DROPDOWN.";
+"Applies when icons expand in the menu bar." = "Gilt, wenn Symbole in der Menüleiste eingeblendet werden.";
+"Screen Recording" = "Bildschirmaufnahme";
+"Optional. Copies real menu-bar icons into the dropdown strip. Nothing is recorded or sent." = "Optional. Kopiert echte Menüleisten-Symbole in das Dropdown. Es wird nichts aufgezeichnet oder gesendet.";

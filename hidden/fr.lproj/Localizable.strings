@@ -346,3 +346,15 @@ Utilisez la fonction de section toujours cachée pour garder vos icônes bien ra
 "Hidden Bar Dropdown needs Accessibility to press a hidden icon and open that app's menu." = "Hidden Bar Dropdown a besoin de l’accessibilité pour activer une icône masquée et ouvrir le menu de l’app.";
 "Show live icons" = "Afficher les vraies icônes";
 "Allow Screen Recording to copy each hidden icon's picture into this strip. Until then you see the app icon. Nothing is recorded or sent. You may need to click the arrow again after allowing it." = "L’enregistrement de l’écran copie l’image réelle de chaque icône dans cette bande. En attendant, vous voyez l’icône de l’app. Rien n’est enregistré ni envoyé. Il faudra peut-être recliquer la flèche après l’autorisation.";
+"Show in dropdown" = "Afficher dans le menu déroulant";
+"Move back to menu bar" = "Replacer dans la barre des menus";
+"Dismiss" = "Ignorer";
+"Expand in Menu Bar" = "Développer dans la barre des menus";
+"Turn on Hide in Settings, or Command-drag the arrow so hidden icons sit on its left." = "Activez Masquer dans les réglages ou faites glisser la flèche avec Commande pour placer les icônes masquées à sa gauche.";
+"Open Settings..." = "Ouvrir les réglages...";
+"Hidden during Presentation mode." = "Masqué pendant le mode Présentation.";
+"Its icon does not answer Accessibility. Expand in the menu bar to click it directly." = "Son icône ne répond pas à l'accessibilité. Développez la barre des menus pour cliquer dessus directement.";
+"Upstream MIT license; see LICENSE-DROPDOWN for fork terms." = "Licence MIT en amont ; voir LICENSE-DROPDOWN pour les conditions de ce fork.";
+"Applies when icons expand in the menu bar." = "S'applique lorsque les icônes se développent dans la barre des menus.";
+"Screen Recording" = "Enregistrement de l'écran";
+"Optional. Copies real menu-bar icons into the dropdown strip. Nothing is recorded or sent." = "Facultatif. Copie les vraies icônes de la barre des menus dans la bande déroulante. Rien n'est enregistré ni envoyé.";

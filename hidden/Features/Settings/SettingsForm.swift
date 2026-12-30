@@ -14,21 +14,63 @@ import AppKit
 enum SettingsMetrics {
     static let contentWidth: CGFloat = 600
     static let sideInset: CGFloat = 20
-    static let rowInset: CGFloat = 12
-    static let rowMinHeight: CGFloat = 34
-    static let groupRadius: CGFloat = 10
-    static let sectionSpacing: CGFloat = 10
+    static let rowInset: CGFloat = 14
+    static let rowMinHeight: CGFloat = 38
+    static let groupRadius: CGFloat = 16
+    static let sectionSpacing: CGFloat = 14
 }
 
+/// Editorial Mode tokens mapped from Apple Web (`#FFFFFF` / `#F5F5F7` surfaces,
+/// `#1D1D1F` / `#6E6E73` / `#86868B` ink, `#0071E3` / `#0066CC` actions) with
+/// adaptive Dark Mode equivalents.
 enum SettingsColors {
+    static let windowBackground = NSColor(name: nil) { appearance in
+        appearance.isDark
+            ? NSColor(srgbRed: 0.08, green: 0.08, blue: 0.09, alpha: 1)
+            : NSColor(srgbRed: 0.961, green: 0.961, blue: 0.969, alpha: 1) // #F5F5F7
+    }
     static let groupFill = NSColor(name: nil) { appearance in
-        appearance.isDark ? NSColor.white.withAlphaComponent(0.05) : NSColor.white.withAlphaComponent(0.85)
+        appearance.isDark
+            ? NSColor(srgbRed: 0.114, green: 0.114, blue: 0.122, alpha: 1) // #1D1D1F
+            : NSColor.white // #FFFFFF
     }
     static let groupStroke = NSColor(name: nil) { appearance in
-        appearance.isDark ? NSColor.white.withAlphaComponent(0.09) : NSColor.black.withAlphaComponent(0.07)
+        appearance.isDark
+            ? NSColor.white.withAlphaComponent(0.10)
+            : NSColor.black.withAlphaComponent(0.08)
+    }
+    static let divider = NSColor(name: nil) { appearance in
+        appearance.isDark
+            ? NSColor.white.withAlphaComponent(0.10)
+            : NSColor(srgbRed: 0.824, green: 0.824, blue: 0.843, alpha: 1) // #D2D2D7
+    }
+    static let primaryInk = NSColor(name: nil) { appearance in
+        appearance.isDark
+            ? NSColor(srgbRed: 0.961, green: 0.961, blue: 0.969, alpha: 1) // #F5F5F7
+            : NSColor(srgbRed: 0.114, green: 0.114, blue: 0.122, alpha: 1) // #1D1D1F
+    }
+    static let secondaryInk = NSColor(name: nil) { appearance in
+        appearance.isDark
+            ? NSColor(srgbRed: 0.631, green: 0.631, blue: 0.651, alpha: 1)
+            : NSColor(srgbRed: 0.431, green: 0.431, blue: 0.451, alpha: 1) // #6E6E73
+    }
+    static let mutedInk = NSColor(name: nil) { _ in
+        NSColor(srgbRed: 0.525, green: 0.525, blue: 0.545, alpha: 1) // #86868B
+    }
+    static let accent = NSColor(name: nil) { appearance in
+        appearance.isDark
+            ? NSColor(srgbRed: 0.161, green: 0.592, blue: 1.0, alpha: 1) // #2997FF
+            : NSColor(srgbRed: 0.0, green: 0.443, blue: 0.890, alpha: 1) // #0071E3
+    }
+    static let link = NSColor(name: nil) { appearance in
+        appearance.isDark
+            ? NSColor(srgbRed: 0.161, green: 0.592, blue: 1.0, alpha: 1) // #2997FF
+            : NSColor(srgbRed: 0.0, green: 0.400, blue: 0.800, alpha: 1) // #0066CC
     }
     static let menuBarFill = NSColor(name: nil) { appearance in
-        appearance.isDark ? NSColor(white: 0.24, alpha: 1) : NSColor(red: 0.84, green: 0.86, blue: 0.89, alpha: 1)
+        appearance.isDark
+            ? NSColor(srgbRed: 0.173, green: 0.173, blue: 0.180, alpha: 1)
+            : NSColor(srgbRed: 0.910, green: 0.910, blue: 0.929, alpha: 1)
     }
 }
 
@@ -63,8 +105,8 @@ final class SettingsGroupView: NSView {
         stack.translatesAutoresizingMaskIntoConstraints = false
         addSubview(stack)
         NSLayoutConstraint.activate([
-            stack.topAnchor.constraint(equalTo: topAnchor, constant: 2),
-            stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -2),
+            stack.topAnchor.constraint(equalTo: topAnchor, constant: 4),
+            stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -4),
             stack.leadingAnchor.constraint(equalTo: leadingAnchor),
             stack.trailingAnchor.constraint(equalTo: trailingAnchor),
         ])
@@ -149,7 +191,7 @@ final class SettingsHairline: NSView {
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 
     override func draw(_ dirtyRect: NSRect) {
-        NSColor.separatorColor.setFill()
+        SettingsColors.divider.setFill()
         NSRect(x: 0, y: 0, width: bounds.width, height: 0.5).fill()
     }
 }
@@ -157,15 +199,15 @@ final class SettingsHairline: NSView {
 enum SettingsForm {
     static func sectionTitle(_ text: String) -> NSTextField {
         let label = NSTextField(labelWithString: text)
-        label.font = .systemFont(ofSize: NSFont.systemFontSize, weight: .semibold)
-        label.textColor = .labelColor
+        label.font = .systemFont(ofSize: 14, weight: .semibold)
+        label.textColor = SettingsColors.primaryInk
         return label
     }
 
     static func caption(_ text: String) -> NSTextField {
         let label = NSTextField(wrappingLabelWithString: text)
-        label.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
-        label.textColor = .secondaryLabelColor
+        label.font = .systemFont(ofSize: 11.5)
+        label.textColor = SettingsColors.secondaryInk
         label.isSelectable = false
         return label
     }
@@ -177,10 +219,11 @@ enum SettingsForm {
         let titleLabel = NSTextField(wrappingLabelWithString: title)
         titleLabel.isSelectable = false
         titleLabel.font = .systemFont(ofSize: NSFont.systemFontSize)
+        titleLabel.textColor = SettingsColors.primaryInk
         let texts = NSStackView(views: [titleLabel])
         texts.orientation = .vertical
         texts.alignment = .leading
-        texts.spacing = 2
+        texts.spacing = 3
         if let captionText {
             texts.addArrangedSubview(caption(captionText))
         }
@@ -189,8 +232,8 @@ enum SettingsForm {
         row.addSubview(texts)
         var constraints = [
             texts.leadingAnchor.constraint(equalTo: row.leadingAnchor, constant: SettingsMetrics.rowInset),
-            texts.topAnchor.constraint(greaterThanOrEqualTo: row.topAnchor, constant: 7),
-            texts.bottomAnchor.constraint(lessThanOrEqualTo: row.bottomAnchor, constant: -7),
+            texts.topAnchor.constraint(greaterThanOrEqualTo: row.topAnchor, constant: 9),
+            texts.bottomAnchor.constraint(lessThanOrEqualTo: row.bottomAnchor, constant: -9),
             texts.centerYAnchor.constraint(equalTo: row.centerYAnchor),
             row.heightAnchor.constraint(greaterThanOrEqualToConstant: SettingsMetrics.rowMinHeight),
         ]
@@ -263,10 +306,10 @@ final class LinkButton: NSButton {
         isBordered = false
         setButtonType(.momentaryChange)
         attributedTitle = NSAttributedString(string: title, attributes: [
-            .foregroundColor: NSColor.linkColor,
+            .foregroundColor: SettingsColors.link,
             .font: NSFont.systemFont(ofSize: NSFont.systemFontSize),
         ])
-        contentTintColor = .linkColor
+        contentTintColor = SettingsColors.link
         target = self
         action = #selector(open)
         toolTip = url.absoluteString

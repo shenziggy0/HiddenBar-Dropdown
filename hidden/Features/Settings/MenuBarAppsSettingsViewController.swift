@@ -54,6 +54,7 @@ struct LiveMenuBarAppsStore: MenuBarAppsStore {
     }
 
     func set(_ section: MenuBarSection, for bundle: String) {
+        HiddenIconChoices.syncFromPinnedSection(bundle: bundle, hidden: section != .visible)
         PinnedSectionEdits.set(section, for: bundle, in: UserDefaultsPinnedSections())
     }
 
@@ -63,10 +64,12 @@ struct LiveMenuBarAppsStore: MenuBarAppsStore {
     }
 
     func resetAllToVisible() {
+        HiddenIconChoices.clearAllHidden()
         PinnedSectionEdits.resetAllToVisible(in: UserDefaultsPinnedSections())
     }
 
     func remove(_ bundle: String) {
+        HiddenIconChoices.syncFromPinnedSection(bundle: bundle, hidden: false)
         PinnedSectionEdits.remove(bundle, in: UserDefaultsPinnedSections())
     }
 
@@ -115,6 +118,9 @@ final class MenuBarAppsSettingsViewController: SettingsPaneController {
     private let content = NSStackView()
     /// What the rows were last built from: switching back to the tab changes nothing unless this does.
     private var built: (isEnabled: Bool, entries: [PinnedSectionsList.Entry], notRunning: Set<String>)?
+    private weak var listScrollCard: SettingsScrollCard?
+    private var rowPopups: [String: NSPopUpButton] = [:]
+    private var rowLocks: [String: NSButton] = [:]
 
     init(context: SettingsContext, store: MenuBarAppsStore = LiveMenuBarAppsStore()) {
         self.store = store
@@ -169,12 +175,41 @@ final class MenuBarAppsSettingsViewController: SettingsPaneController {
         rebuild()
     }
 
+    private func canUpdateInPlace(isEnabled: Bool, entries: [PinnedSectionsList.Entry], notRunning: Set<String>) -> Bool {
+        guard let built,
+              built.isEnabled == isEnabled,
+              isEnabled,
+              built.notRunning == notRunning,
+              built.entries.count == entries.count else { return false }
+        for (old, new) in zip(built.entries, entries) {
+            guard old.bundle == new.bundle,
+                  old.name == new.name,
+                  old.isNew == new.isNew,
+                  rowPopups[new.bundle] != nil,
+                  rowLocks[new.bundle] != nil else { return false }
+        }
+        return true
+    }
+
     private func rebuild() {
         let isEnabled = store.isEnabled
         let entries = isEnabled ? store.entries() : []
         let notRunning = Self.notRunning(entries.map(\.bundle), running: entries.isEmpty ? [] : store.runningBundles())
         if let built, built.isEnabled == isEnabled, built.entries == entries, built.notRunning == notRunning { return }
+        if canUpdateInPlace(isEnabled: isEnabled, entries: entries, notRunning: notRunning) {
+            built = (isEnabled, entries, notRunning)
+            for entry in entries {
+                rowPopups[entry.bundle]?.selectItem(withTag: entry.section.rawValue)
+                rowLocks[entry.bundle]?.state = entry.ignoresDrags ? .on : .off
+            }
+            return
+        }
+        let savedListOrigin = listScrollCard?.scroll.contentView.bounds.origin
+        let savedOuterOrigin = view.enclosingScrollView?.contentView.bounds.origin
         built = (isEnabled, entries, notRunning)
+        listScrollCard = nil
+        rowPopups.removeAll()
+        rowLocks.removeAll()
         content.arrangedSubviews.forEach { $0.removeFromSuperview() }
         guard isEnabled else {
             let turnOn = NSButton(title: "Turn On".localized, target: self, action: #selector(turnOn))
@@ -201,6 +236,26 @@ final class MenuBarAppsSettingsViewController: SettingsPaneController {
             "Reset all to visible".localized,
             caption: "Shows every app, including ones that are not running now.".localized,
             control: reset)]))
+        if savedListOrigin != nil || savedOuterOrigin != nil {
+            view.layoutSubtreeIfNeeded()
+            if let savedListOrigin, let card = listScrollCard {
+                card.scroll.layoutSubtreeIfNeeded()
+                let docHeight = card.scroll.documentView?.frame.height ?? 0
+                let clipHeight = card.scroll.contentView.bounds.height
+                let maxY = max(0, docHeight - clipHeight)
+                let clamped = NSPoint(x: savedListOrigin.x, y: min(max(0, savedListOrigin.y), maxY))
+                card.scroll.contentView.scroll(to: clamped)
+                card.scroll.reflectScrolledClipView(card.scroll.contentView)
+            }
+            if let savedOuterOrigin, let outer = view.enclosingScrollView {
+                let docHeight = outer.documentView?.frame.height ?? 0
+                let clipHeight = outer.contentView.bounds.height
+                let maxY = max(0, docHeight - clipHeight)
+                let clamped = NSPoint(x: savedOuterOrigin.x, y: min(max(0, savedOuterOrigin.y), maxY))
+                outer.contentView.scroll(to: clamped)
+                outer.reflectScrolledClipView(outer.contentView)
+            }
+        }
     }
 
     private func add(_ view: NSView) {
@@ -220,7 +275,9 @@ final class MenuBarAppsSettingsViewController: SettingsPaneController {
         let fittingHeight = group.fittingSize.height
         guard fittingHeight > Self.maxListHeight else { return group }
         // Same rows, scrolling inside one card (the scroller stays inside its frame).
-        return SettingsScrollCard(group: group, height: Self.maxListHeight)
+        let card = SettingsScrollCard(group: group, height: Self.maxListHeight)
+        listScrollCard = card
+        return card
     }
 
     private func row(_ entry: PinnedSectionsList.Entry, caption: String?, canRemove: Bool) -> NSView {
@@ -234,12 +291,14 @@ final class MenuBarAppsSettingsViewController: SettingsPaneController {
         popup.identifier = NSUserInterfaceItemIdentifier(Self.popupIdentifier(for: entry.bundle))
         popup.target = self
         popup.action = #selector(sectionPicked(_:))
+        rowPopups[entry.bundle] = popup
 
         let lock = NSButton(checkboxWithTitle: "Ignore drags".localized, target: self, action: #selector(lockToggled(_:)))
         lock.controlSize = .small
         lock.state = entry.ignoresDrags ? .on : .off
         lock.identifier = NSUserInterfaceItemIdentifier(Self.lockIdentifier(for: entry.bundle))
         lock.toolTip = "Ignore drags keeps this app in its section even when its icon moves on its own (SwiftBar, BitBar). Dragging then changes nothing; the popup still does.".localized
+        rowLocks[entry.bundle] = lock
         let controls = NSStackView(views: [lock, popup])
         controls.spacing = 10
 

@@ -6,6 +6,11 @@
 - Brazilian Portuguese (pt-BR) translation: every string, the app menu, and the Settings › General › "App language" list, where it shows as "português (Brasil)".
 
 ### Fixed
+- settings: preserve scroll position and update rows in place when changing an icon's visibility in Settings > Icons or Settings > General > Menu bar icons, and keep both lists bidirectionally synced.
+- dropdown: honor the always-hidden section split and hide Presentation mode sensitive apps in the dropdown strip, close the strip on scroll-up reveal gestures, sort icons by menu-bar position/name, invalidate glyph cache on Light/Dark appearance switch, and allow dismissing the optional Screen Recording banner (with a settings row in Privacy and permissions).
+- dropdown: add hover highlight, Left/Right/Return keyboard navigation, right-click "Move back to menu bar", accurate error messages with an "Expand in Menu Bar" action, and an "Open Settings..." button in the empty state.
+- about: hide the dead Sparkle auto-check switch when no update feed is configured, open this fork's GitHub Releases from "Check for Updates...", and point About/README links to `shenziggy0/HiddenBar-Dropdown`.
+- ui: refresh Settings and Dropdown surfaces, ink hierarchy, dividers, 16 pt card radius, and quiet transitions using Apple Editorial visual tokens across Light and Dark modes.
 - permissions: reset Accessibility and Screen Recording for Hidden Bar Dropdown only when the Bundle ID or code signature (CDHash, team, signing identifier) changes. Replacing the Direct release with another copy of the same signed build keeps the existing grants.
 - dropdown: keep the selected app's menu open past the 3.5 second timeout, even when the Accessibility press blocks or reports a failure while the menu is visible.
 - dropdown: scroll long icon rows within the active display and ignore expired clicks or restore timers when another icon is opened.

@@ -28,10 +28,54 @@ enum ScreenRecordingPermission {
 enum MenuBarGlyphCapture {
     private static let lock = NSLock()
     private static var cache: [String: NSImage] = [:]
+    private static var lastKnownOriginX: [String: CGFloat] = [:]
+    private static var appearanceObserver: NSObjectProtocol?
     /// kCGStatusWindowLevel. Status items live on this layer.
     private static let statusLayer = 25
 
+    private static func installAppearanceObserverIfNeeded() {
+        lock.lock()
+        let installed = appearanceObserver != nil
+        lock.unlock()
+        guard !installed else { return }
+        let observer = DistributedNotificationCenter.default().addObserver(
+            forName: Notification.Name("AppleInterfaceThemeChangedNotification"),
+            object: nil,
+            queue: .main
+        ) { _ in
+            invalidateCache()
+        }
+        lock.lock()
+        if appearanceObserver == nil {
+            appearanceObserver = observer
+        } else {
+            DistributedNotificationCenter.default().removeObserver(observer)
+        }
+        lock.unlock()
+    }
+
+    static func invalidateCache() {
+        lock.lock()
+        cache.removeAll()
+        lock.unlock()
+    }
+
+    static func pruneCache(running: Set<String>) {
+        lock.lock()
+        cache = cache.filter { running.contains($0.key) }
+        lastKnownOriginX = lastKnownOriginX.filter { running.contains($0.key) }
+        lock.unlock()
+    }
+
+    static func knownOriginX(for bundle: String) -> CGFloat? {
+        lock.lock()
+        let x = lastKnownOriginX[bundle]
+        lock.unlock()
+        return x
+    }
+
     static func image(for bundle: String) -> NSImage {
+        installAppearanceObserverIfNeeded()
         lock.lock()
         let cached = cache[bundle]
         lock.unlock()
@@ -64,11 +108,23 @@ enum MenuBarGlyphCapture {
     /// Captures every current status-item window when Screen Recording is allowed.
     /// A no-op otherwise, so opening the strip never prompts by itself.
     static func refresh(completion: @escaping () -> Void) {
+        installAppearanceObserverIfNeeded()
+        let running = HiddenIconChoices.runningBundles()
+        pruneCache(running: running)
+        let windows = statusWindows()
+        lock.lock()
+        for window in windows {
+            if let existing = lastKnownOriginX[window.bundleIdentifier] {
+                lastKnownOriginX[window.bundleIdentifier] = min(existing, window.bounds.origin.x)
+            } else {
+                lastKnownOriginX[window.bundleIdentifier] = window.bounds.origin.x
+            }
+        }
+        lock.unlock()
         guard isGrantedCapture else {
             DispatchQueue.main.async(execute: completion)
             return
         }
-        let windows = statusWindows()
         DispatchQueue.global(qos: .userInitiated).async {
             var shots: [String: NSImage] = [:]
             for window in windows {

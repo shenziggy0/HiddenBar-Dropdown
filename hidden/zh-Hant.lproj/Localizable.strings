@@ -359,3 +359,15 @@
 "Hidden Bar Dropdown needs Accessibility to press a hidden icon and open that app's menu." = "Hidden Bar Dropdown 需要輔助使用權限，才能點按隱藏圖示並打開該 App 自己的選單。";
 "Show live icons" = "顯示真實圖示";
 "Allow Screen Recording to copy each hidden icon's picture into this strip. Until then you see the app icon. Nothing is recorded or sent. You may need to click the arrow again after allowing it." = "允許螢幕錄製後，下拉列會顯示選單列裡的真實圖示。在此之前顯示的是各 App 的圖示。不會錄製或傳送任何內容。允許之後可能需要再點一次箭頭。";
+"Show in dropdown" = "在下拉條中顯示";
+"Move back to menu bar" = "移回選單列";
+"Dismiss" = "忽略";
+"Expand in Menu Bar" = "在選單列中展開";
+"Turn on Hide in Settings, or Command-drag the arrow so hidden icons sit on its left." = "可在設定中開啟「隱藏」，或按住 Command 拖動箭頭讓要隱藏的圖示位於其左側。";
+"Open Settings..." = "開啟設定...";
+"Hidden during Presentation mode." = "簡報模式下已隱藏此應用程式。";
+"Its icon does not answer Accessibility. Expand in the menu bar to click it directly." = "此圖示不回應輔助使用。請在選單列中展開後再直接點擊。";
+"Upstream MIT license; see LICENSE-DROPDOWN for fork terms." = "上游採用 MIT 授權；本分支條款見 LICENSE-DROPDOWN。";
+"Applies when icons expand in the menu bar." = "僅在選單列中展開圖示時生效。";
+"Screen Recording" = "螢幕錄製";
+"Optional. Copies real menu-bar icons into the dropdown strip. Nothing is recorded or sent." = "選用。將選單列真實圖示複製到下拉條中，不會錄製或傳送任何內容。";

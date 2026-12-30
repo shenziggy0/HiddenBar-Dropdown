@@ -344,3 +344,15 @@ Các bước xem biểu tượng luôn ẩn:
 "Hidden Bar Dropdown needs Accessibility to press a hidden icon and open that app's menu." = "Hidden Bar Dropdown cần Trợ năng để bấm biểu tượng đã ẩn và mở menu của ứng dụng.";
 "Show live icons" = "Hiện biểu tượng thật";
 "Allow Screen Recording to copy each hidden icon's picture into this strip. Until then you see the app icon. Nothing is recorded or sent. You may need to click the arrow again after allowing it." = "Ghi màn hình sẽ chép hình thật của từng biểu tượng vào dải này. Trước khi cho phép, bạn thấy biểu tượng ứng dụng. Không có gì được ghi hay gửi đi. Sau khi cho phép có thể cần bấm mũi tên lần nữa.";
+"Show in dropdown" = "Hiện trong thanh thả xuống";
+"Move back to menu bar" = "Đưa lại lên thanh menu";
+"Dismiss" = "Bỏ qua";
+"Expand in Menu Bar" = "Mở rộng trên thanh menu";
+"Turn on Hide in Settings, or Command-drag the arrow so hidden icons sit on its left." = "Bật Ẩn trong Cài đặt, hoặc giữ Command kéo mũi tên để các biểu tượng cần ẩn nằm bên trái nó.";
+"Open Settings..." = "Mở Cài đặt...";
+"Hidden during Presentation mode." = "Đã ẩn trong chế độ Trình chiếu.";
+"Its icon does not answer Accessibility. Expand in the menu bar to click it directly." = "Biểu tượng này không phản hồi Trợ năng. Hãy mở rộng trên thanh menu để bấm trực tiếp.";
+"Upstream MIT license; see LICENSE-DROPDOWN for fork terms." = "Giấy phép MIT từ bản gốc; xem LICENSE-DROPDOWN cho điều khoản bản nhánh này.";
+"Applies when icons expand in the menu bar." = "Áp dụng khi mở rộng biểu tượng trực tiếp trên thanh menu.";
+"Screen Recording" = "Ghi màn hình";
+"Optional. Copies real menu-bar icons into the dropdown strip. Nothing is recorded or sent." = "Tùy chọn. Sao chép biểu tượng thực trên thanh menu vào thanh thả xuống. Không ghi lại hay gửi dữ liệu nào.";

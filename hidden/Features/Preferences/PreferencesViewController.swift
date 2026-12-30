@@ -85,7 +85,9 @@ class PreferencesViewController: SettingsPaneController {
                              caption: "A strip of the hidden icons opens under the arrow. The menu bar option widens the bar instead, which is the original behavior.".localized,
                              control: expandStyle),
             SettingsForm.row("Open Hidden Bar at login".localized, control: login),
-            SettingsForm.row("Hide icons again".localized, control: autoHidePopup),
+            SettingsForm.row("Hide icons again".localized,
+                             caption: "Applies when icons expand in the menu bar.".localized,
+                             control: autoHidePopup),
             SettingsForm.row("Always-hidden section".localized,
                              caption: "A second group, left of the hidden icons, that stays hidden when you click the arrow.".localized,
                              control: alwaysHiddenControls),
@@ -103,24 +105,54 @@ class PreferencesViewController: SettingsPaneController {
         }
         #endif
 
-        if context.usesNativeEngine {
-            let value = NSTextField(labelWithString: "")
-            value.font = .systemFont(ofSize: NSFont.systemFontSize)
-            accessibilityValue = value
-            let capture = boundSwitch(UserDefaults.Key.showWholeBarWhenCaptureStarts,
-                                      read: { Preferences.showWholeBarWhenCaptureStarts },
-                                      write: { Preferences.showWholeBarWhenCaptureStarts = $0 })
-            addSection("Privacy and permissions".localized, rows: [
-                SettingsForm.row("Accessibility".localized, control: value),
-                SettingsForm.row("Show all icons when the microphone or camera turns on".localized,
-                                 caption: "So you see which app is using it. Click the arrow to hide again.".localized,
-                                 control: capture),
-            ])
-        }
+        addPrivacySection()
 
         addLanguageSection()
         onRefresh { [weak self] in self?.refreshStatus() }
         refreshAll()
+    }
+
+    private var screenRecordingButton: NSButton?
+    private var screenRecordingValue: NSTextField?
+
+    private func addPrivacySection() {
+        var rows: [NSView] = []
+        if context.usesNativeEngine {
+            let value = NSTextField(labelWithString: "")
+            value.font = .systemFont(ofSize: NSFont.systemFontSize)
+            accessibilityValue = value
+            rows.append(SettingsForm.row("Accessibility".localized, control: value))
+        }
+
+        let srValue = NSTextField(labelWithString: "")
+        srValue.font = .systemFont(ofSize: NSFont.systemFontSize)
+        screenRecordingValue = srValue
+        let srButton = NSButton(title: "Show live icons".localized, target: self, action: #selector(requestScreenRecordingFromSettings))
+        srButton.bezelStyle = .rounded
+        srButton.controlSize = .small
+        screenRecordingButton = srButton
+        let srControls = NSStackView(views: [srValue, srButton])
+        srControls.spacing = 8
+        srControls.alignment = .centerY
+        rows.append(SettingsForm.row("Screen Recording".localized,
+                                     caption: "Optional. Copies real menu-bar icons into the dropdown strip. Nothing is recorded or sent.".localized,
+                                     control: srControls))
+
+        if context.usesNativeEngine {
+            let capture = boundSwitch(UserDefaults.Key.showWholeBarWhenCaptureStarts,
+                                      read: { Preferences.showWholeBarWhenCaptureStarts },
+                                      write: { Preferences.showWholeBarWhenCaptureStarts = $0 })
+            rows.append(SettingsForm.row("Show all icons when the microphone or camera turns on".localized,
+                                         caption: "So you see which app is using it. Click the arrow to hide again.".localized,
+                                         control: capture))
+        }
+
+        addSection("Privacy and permissions".localized, rows: rows)
+    }
+
+    @objc private func requestScreenRecordingFromSettings() {
+        Preferences.dismissedScreenRecordingBanner = false
+        ScreenRecordingPermission.request()
     }
 
     // macOS follows the system language already; this is the override for the
@@ -313,6 +345,19 @@ class PreferencesViewController: SettingsPaneController {
                                            attributes: [.foregroundColor: missing ? NSColor.systemOrange : NSColor.systemGreen,
                                                         .font: NSFont.systemFont(ofSize: NSFont.systemFontSize)]))
             accessibilityValue.attributedStringValue = text
+        }
+
+        if let screenRecordingValue {
+            let granted = ScreenRecordingPermission.isGranted
+            let dotColor: NSColor = granted ? .systemGreen : SettingsColors.mutedInk
+            let dot = NSAttributedString(string: "● ", attributes: [.foregroundColor: dotColor,
+                                                                   .font: NSFont.systemFont(ofSize: 10)])
+            let text = NSMutableAttributedString(attributedString: dot)
+            text.append(NSAttributedString(string: (granted ? "Allowed" : "Off").localized,
+                                           attributes: [.foregroundColor: granted ? NSColor.systemGreen : SettingsColors.secondaryInk,
+                                                        .font: NSFont.systemFont(ofSize: NSFont.systemFontSize)]))
+            screenRecordingValue.attributedStringValue = text
+            screenRecordingButton?.isHidden = granted
         }
     }
 

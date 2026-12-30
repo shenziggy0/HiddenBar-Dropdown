@@ -344,3 +344,15 @@
 "Hidden Bar Dropdown needs Accessibility to press a hidden icon and open that app's menu." = "Hidden Bar Dropdown потребує доступності, щоб натиснути сховану піктограму й відкрити меню програми.";
 "Show live icons" = "Показати справжні піктограми";
 "Allow Screen Recording to copy each hidden icon's picture into this strip. Until then you see the app icon. Nothing is recorded or sent. You may need to click the arrow again after allowing it." = "Запис екрана копіює справжнє зображення піктограми на цю смужку. До дозволу видно піктограму програми. Нічого не записується і не надсилається. Після дозволу може знадобитися ще одне клацання.";
+"Show in dropdown" = "Показувати у розкривному списку";
+"Move back to menu bar" = "Повернути на смугу меню";
+"Dismiss" = "Сховати";
+"Expand in Menu Bar" = "Розгорнути у смужці меню";
+"Turn on Hide in Settings, or Command-drag the arrow so hidden icons sit on its left." = "Увімкніть «Сховати» в налаштуваннях або перетягніть стрілку з Command, щоб сховані піктограми опинилися ліворуч від неї.";
+"Open Settings..." = "Відкрити налаштування...";
+"Hidden during Presentation mode." = "Сховано в режимі презентації.";
+"Its icon does not answer Accessibility. Expand in the menu bar to click it directly." = "Піктограма не відповідає на запити доступності. Розгорніть смугу меню, щоб натиснути її напряму.";
+"Upstream MIT license; see LICENSE-DROPDOWN for fork terms." = "Оригінальна ліцензія MIT; умови цього форку див. у LICENSE-DROPDOWN.";
+"Applies when icons expand in the menu bar." = "Застосовується під час розгортання піктограм у смужці меню.";
+"Screen Recording" = "Запис екрана";
+"Optional. Copies real menu-bar icons into the dropdown strip. Nothing is recorded or sent." = "Необов'язково. Копіює справжні піктограми смуги меню у розкривну стрічку. Нічого не записується й не надсилається.";

@@ -5,10 +5,10 @@
 	<a href="https://webuild.community">
 		<img src="https://raw.githubusercontent.com/webuild-community/badge/master/svg/love.svg" />
 	</a>
-	<a href="https://github.com/consolelabs/hidden/actions/workflows/ci.yml">
- 		<img src="https://github.com/consolelabs/hidden/actions/workflows/ci.yml/badge.svg?branch=develop" alt="CI">
+	<a href="https://github.com/shenziggy0/HiddenBar-Dropdown/actions/workflows/ci.yml">
+ 		<img src="https://github.com/shenziggy0/HiddenBar-Dropdown/actions/workflows/ci.yml/badge.svg?branch=develop" alt="CI">
 	</a>
-	<a href="https://github.com/consolelabs/hidden/releases/latest">
+	<a href="https://github.com/shenziggy0/HiddenBar-Dropdown/releases/latest">
  		<img src="https://img.shields.io/badge/download-latest-brightgreen.svg" alt="download">
 	</a>
 	<a href="https://img.shields.io/badge/platform-macOS-lightgrey.svg">
@@ -69,19 +69,26 @@ Hidden Bar lets you hide menu bar items to give your Mac a cleaner look.
 
 ## 🚀 Install
 
-> **Official downloads.** Console Labs publishes Hidden Bar only through [GitHub Releases](https://github.com/consolelabs/hidden/releases), the Homebrew cask `hiddenbar`, and the [Mac App Store listing](https://itunes.apple.com/app/hidden-bar/id1452453066). Any other site offering Hidden Bar (for example `hiddenbar.app`) is not run by Console Labs.
+### Hidden Bar Dropdown (this fork)
 
-###  App Store
+- [Download latest Hidden Bar Dropdown release](https://github.com/shenziggy0/HiddenBar-Dropdown/releases/latest)
+- Open the archive and drag **Hidden Bar Dropdown** into `/Applications`.
+
+### Upstream Hidden Bar (without Dropdown)
+
+> **Official upstream downloads.** Console Labs publishes upstream Hidden Bar only through [GitHub Releases](https://github.com/consolelabs/hidden/releases), the Homebrew cask `hiddenbar`, and the [Mac App Store listing](https://itunes.apple.com/app/hidden-bar/id1452453066). Any other site offering Hidden Bar (for example `hiddenbar.app`) is not run by Console Labs.
+
+####  App Store
 
 [![AppStore](img/appstore.svg)](https://itunes.apple.com/app/hidden-bar/id1452453066)
 
 The App Store build is sandboxed and cannot hide icons on macOS 27. On macOS 27, use the GitHub or Homebrew build below.
 
-### Others
+#### Others
 
-The Hidden Bar is notarized before distributed out side App Store. It's safe to use 👍
+The upstream Hidden Bar is notarized before distributed outside App Store.
 
-#### Using Homebrew
+##### Using Homebrew (upstream)
 
 ```
 brew install --cask hiddenbar
@@ -89,9 +96,9 @@ brew install --cask hiddenbar
 
 Coming from the App Store version? Quit it and move `/Applications/Hidden Bar.app` to the Trash first: Homebrew does not install over it. Your settings stay; the new version offers to import them on first launch.
 
-#### Manual download
+##### Manual download (upstream)
 
-- [Download latest version](https://github.com/consolelabs/hidden/releases/latest)
+- [Download latest upstream version](https://github.com/consolelabs/hidden/releases/latest)
 - Open and drag the app to the Applications folder.
 - Launch Hidden and drag the icon in your menu bar (hold CMD) to the right so it is between some other icons.
 
